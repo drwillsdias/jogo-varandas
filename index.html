@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Condomínio em Dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito:wght@500;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef5ea,#0b1710);--ink:light-dark(#10231a,#eef5ee);--soft:light-dark(#4f6457,#a9bfb0);
+--card:light-dark(#ffffff,#132619);--line:light-dark(#d3e5cb,#26402f);
+--vd:#0d5a32;--vd2:#0a3d23;--am:#f5c400;--az:#1f3f8f;--hi:light-dark(#0d5a32,#86dca2);
+--or:#0f6e3b;--bl:#1f3f8f;--ye:#f5c400;--gr:#2f9e5b;--rd:#d7263d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.jogando{overflow:hidden}
+h1,h2,h3,.big{font-family:Montserrat,Nunito,sans-serif;font-weight:800;line-height:1.08;margin:0;letter-spacing:-.01em}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;background:var(--or);color:#fff}
+button.sec{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ye);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+input{font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+header{background:var(--card)}
+.top{padding:12px max(4vw,16px) 8px;padding-top:max(12px,env(safe-area-inset-top))}
+.hd{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;color:light-dark(#0d5a32,#86dca2);text-decoration:none}
+.logo svg{width:58px;flex:none}
+.logo small{display:block;font:800 13px Montserrat;letter-spacing:.2em}
+.logo b{display:block;font:900 clamp(24px,4vw,30px)/1 Montserrat}
+.logo span{display:block;font:700 15px Nunito;color:var(--ink)}
+.slog{font:700 clamp(20px,3vw,26px)/1 Caveat,cursive;color:light-dark(#1f3f8f,#9db8ff);transform:rotate(-5deg);margin:0;text-align:center}
+.slog u{text-decoration:none;border-bottom:3px solid #6fbf3a}
+.band{background:var(--vd2);color:#fff;padding:12px max(4vw,16px) 0}
+header h1{font-size:clamp(28px,5vw,44px)}
+header h1 em{font-style:normal;color:var(--am)}
+#quem{font-weight:800;background:var(--am);color:#0a3d23;border-radius:99px;padding:6px 14px;font-size:15px}
+nav{max-width:1100px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:14px 14px 0 0;opacity:.85}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1100px;margin:auto;padding:16px max(4vw,16px) 40px}
+section[hidden],#game[hidden]{display:none}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;width:100%;background:var(--gr);transition:width .3s}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row>*{flex:1 1 140px}
+label{font-weight:800;font-size:14px;display:block;margin-top:8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,24px)}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.ok{background:#2f9e5b22;color:light-dark(#1d6b3c,#7fe0a6)}.no{background:#d7263d22;color:light-dark(#a3122a,#ff8a9a)}
+
+/* entrada do plantão */
+.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:center}
+.hero .pv{border-radius:20px;overflow:hidden;box-shadow:0 8px 0 #0002;line-height:0}
+.hero .pv svg{width:100%;height:auto}
+.hero h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.hero .go{font-size:22px;min-height:60px;width:100%;margin-top:12px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* jogo em tela cheia */
+#game{position:fixed;inset:0;z-index:100;background:#0a3d23;display:flex;flex-direction:column;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none}
+.gh{display:flex;gap:6px;align-items:stretch;padding:6px 8px;color:#fff;height:66px;flex:none}
+.gh .s{background:#ffffff1a;border-radius:12px;padding:3px 8px;line-height:1.1;text-align:center;display:flex;flex-direction:column;justify-content:center;font-variant-numeric:tabular-nums}
+.gh .s:nth-child(1){min-width:60px}.gh .s:nth-child(3){min-width:66px}
+.gh .z{min-width:72px}
+@media(max-width:420px){.gh .s:nth-child(2){display:none}}
+.gh small{display:block;font-size:13px;opacity:.8;font-weight:700}
+.gh b{font:800 20px Montserrat,sans-serif;color:var(--am)}
+.gh .z{flex:1;background:#ffffff1a;border-radius:12px;padding:4px 10px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap;overflow:hidden}
+.gh .z .bar{background:#ffffff30;margin-top:2px}
+.gh button{min-width:44px;padding:0 10px;background:#ffffff26;font-size:18px}
+#gArea{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+#cena{position:relative;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;border-radius:14px;--ceu:#8fd3ff;--ceu2:#d8f1ff;--win:#bfe3f5}
+#cena svg.bgd{position:absolute;inset:0;width:100%;height:100%}
+.it{position:absolute;transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+.it svg{width:100%;height:auto;display:block;pointer-events:none}
+.it.drag{cursor:grabbing;z-index:20;filter:drop-shadow(0 8px 6px #0005);transform:translate(-50%,-50%) scale(1.15)}
+.it.tap{cursor:pointer}
+.it.tap::after{content:"";position:absolute;inset:-12%;border-radius:50%;border:3px solid #fff9;animation:pul 1.2s infinite;pointer-events:none}
+.it::before{content:"";position:absolute;inset:-25%}
+@keyframes pul{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.it.novo{animation:pop .35s}
+@keyframes pop{from{transform:translate(-50%,-50%) scale(.2)}to{transform:translate(-50%,-50%) scale(1)}}
+.fl{position:absolute;transform:translate(-50%,-50%);font:800 clamp(18px,3.2vmin,28px) Montserrat;pointer-events:none;animation:sobe 1s forwards;text-shadow:0 2px 0 #0008;z-index:30;white-space:nowrap}
+@keyframes sobe{to{transform:translate(-50%,-180%);opacity:0}}
+#binI{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+#binI svg{width:100%;display:block}
+#binI .lv{position:absolute;left:18%;right:18%;bottom:12%;height:52%;border-radius:4px;overflow:hidden;background:#0003}
+#binI .lv i{position:absolute;left:0;right:0;bottom:0;background:var(--ye);transition:height .3s}
+#binI.cheia .lv i{background:var(--rd)}
+#binI.cheia{animation:tre .5s infinite}
+@keyframes tre{50%{transform:translate(-50%,-50%) rotate(3deg)}}
+#binI .tag{position:absolute;left:50%;top:-18%;transform:translateX(-50%);background:var(--rd);color:#fff;font:800 13px Nunito;padding:2px 8px;border-radius:99px;white-space:nowrap;display:none}
+#binI.cheia .tag{display:block}
+#msg{margin:0 8px 6px;height:58px;flex:none;overflow:hidden;border-radius:14px;background:#ffffff1c;color:#fff;display:flex;align-items:center;gap:10px;padding:6px 12px;font-weight:700;font-size:clamp(14px,2vmin,16px);line-height:1.25}
+#msg .ic{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--am);color:var(--am);display:grid;place-items:center;font:900 15px Montserrat}
+#msgT{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#msg.tip{background:#fff6d6;color:#1a2a1f}#msg.tip .ic{border-color:#e08a00;color:#e08a00}
+#msg.bad{background:#ffe1e1;color:#5a0d17}#msg.bad .ic{border-color:#d7263d;color:#d7263d}
+.ov{position:absolute;inset:0;background:#0a3d23d9;display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov[hidden]{display:none}
+.ov .box{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(16px,3vw,28px);width:min(480px,100%);max-height:100%;overflow:auto}
+.ov h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+
+/* como jogar */
+.how h2{font-size:clamp(28px,4vw,40px)}
+.how .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:14px 0}
+.how .ctl div{background:var(--bl);color:#fff;border-radius:18px;padding:14px 16px}
+.how .ctl b{font:800 24px Montserrat;display:block}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.leg div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:15px}
+.leg svg{width:52px}
+.leg b{display:block}
+.leg em{font:800 20px Montserrat;color:var(--hi);font-style:normal;white-space:nowrap}
+.how ul{padding-left:20px}.how li{margin:4px 0}
+
+/* quiz, missões, ranking */
+.sind{margin-top:28px;border-top:2px solid var(--line);padding-top:14px}.sind summary{cursor:pointer;font-weight:800}.sind form{max-width:360px;margin-top:10px}.sind label{display:block;margin:8px 0 4px}
+#qz .q{font-family:Montserrat;font-size:clamp(22px,3.4vw,32px);line-height:1.15;margin:12px 0 16px;min-height:3.4em}
+#qz .vf{display:flex;gap:12px}
+#qz .vf button{flex:1;font-size:22px;min-height:64px}
+#qz .vf .f{background:var(--bl)}
+#qz .ex{margin-top:12px;padding:10px 14px;border-radius:14px;font-weight:700;min-height:3em}
+.mis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.mis .card{display:flex;flex-direction:column;gap:8px}
+.mis .pts{font-family:Montserrat;font-size:28px;color:var(--hi)}
+.envs{display:flex;flex-wrap:wrap;gap:8px}
+.env{width:110px;font-size:13px;font-weight:700}
+.env img{width:110px;height:82px;object-fit:cover;border-radius:10px;display:block;background:var(--line)}
+.st{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px}
+.adm{margin-top:24px}
+.adm .env{width:180px}.adm .env img{width:180px;height:135px}
+.adm .env .row button{min-height:40px;padding:4px 8px;font-size:14px}
+.prize{background:var(--bl);color:#fff;border-radius:20px;padding:clamp(16px,3vw,28px);display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.prize h2{font-size:clamp(26px,4vw,40px)}
+.prize .d{font-family:Montserrat;font-size:44px;color:var(--ye);line-height:1}
+ol.rk{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
+ol.rk li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 14px}
+ol.rk li.me{border-color:var(--hi)}
+ol.rk .p{font-family:Montserrat;font-size:26px;text-align:center}
+ol.rk li:nth-child(1) .p{color:#d99a00}ol.rk li:nth-child(2) .p{color:#8a8f99}ol.rk li:nth-child(3) .p{color:#b0652b}
+ol.rk .n{font-weight:800}
+ol.rk .s{font-size:13px;color:var(--soft)}
+ol.rk .t{font-family:Montserrat;font-size:26px}
+.emg{display:inline-block;background:var(--rd);color:#fff;font:800 15px Nunito;padding:3px 12px;border-radius:99px}
+.eops{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.eops button{text-align:left;font-weight:700;min-height:52px;line-height:1.25}
+.eops .certa{background:var(--gr);color:#fff;border-color:var(--gr);opacity:1}
+.eops .errada{background:var(--rd);color:#fff;border-color:var(--rd);opacity:1}
+.ex{margin-top:12px;padding:10px 14px;border-radius:14px;font-weight:700}
+.ex:empty{display:none}
+.chip{display:inline-block;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--line)}
+.chip.seg{background:#d7263d;color:#fff}
+.dicas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.dicas div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.dicas b{display:block;font:800 19px Montserrat,sans-serif;color:var(--rd)}
+.dicas.reg b{color:var(--bl)}
+:root[data-theme=dark] .dicas.reg b{color:#8fb4ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dicas.reg b{color:#8fb4ff}}
+.tagN{display:inline-block;background:var(--am);color:#0a3d23;font:800 14px Montserrat;padding:4px 12px;border-radius:99px}
+.novo{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.novo svg{width:88px;display:block}
+.regra{background:light-dark(#e9f3e4,#1b3324);border-left:6px solid var(--gr);padding:10px 12px;border-radius:12px;font-size:15px;margin:12px 0}
+.regra b{color:var(--hi)}
+.box button.w{width:100%}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.mini svg{width:40px}
+.fases{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:12px 0}
+.fases button{background:var(--card);color:var(--ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;min-height:86px;line-height:1.15}
+.fases button b{font:900 24px Montserrat;color:var(--hi)}
+.fases .es{color:#e0a800;font-size:16px;letter-spacing:2px}
+.es i,.estrelas i{font-style:normal;color:light-dark(#cfd8cb,#3a5243)}
+.fases small{font-size:13px;font-weight:700}
+.fases button.sel{border-color:var(--am);box-shadow:inset 0 0 0 2px var(--am);background:light-dark(#fffbe6,#2a2a12)}
+.fases button:disabled{opacity:.45}
+.estrelas{font-size:46px;color:#f5c400;letter-spacing:6px;line-height:1;margin:6px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.folha{transition:transform .4s ease}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="hd">
+  <div class="logo"><svg viewBox="0 0 120 56" aria-hidden="true"><path d="M2 52h116M12 52V34h12v18M28 52V16h16v36M48 52V4h16v48M68 52V20h16v32M88 52V30h14v22" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M34 24h4M34 32h4M34 40h4M54 12h4M54 20h4M54 28h4M54 36h4M74 28h4M74 36h4" stroke="currentColor" stroke-width="3.5"/></svg><div><small>RESIDENCIAL</small><b>VARANDAS</b><span>do Tocantins</span></div></div>
+  <p class="slog">Juntos<br>por um condomínio<br><u>melhor.</u></p>
+ </div></div>
+ <div class="band">
+ <div class="hd"><h1>Condomínio <em>em Dia</em></h1><span id="quem">Sem jogador</span></div>
+ <nav class="scroll" aria-label="Seções">
+  <a href="#jogar" data-v="jogar">Plantão</a>
+  <a href="#como-jogar" data-v="como-jogar">Como jogar</a>
+  <a href="#quiz" data-v="quiz">Desafio do regimento</a>
+  <a href="#missoes" data-v="missoes">Missões reais</a>
+  <a href="#ranking" data-v="ranking">Ranking</a>
+ </nav>
+ </div>
+</header>
+<main>
+<section id="v-jogar">
+ <div class="hero">
+  <div class="pv" id="pv"></div>
+  <div class="card" id="entrada"></div>
+ </div>
+</section>
+
+<section id="v-como-jogar" class="how" hidden>
+ <h2>Como jogar o Plantão</h2>
+ <p>Você cuida do prédio das 18h às 10h. O plantão é dividido em fases: cada uma apresenta problemas novos, com a regra do regimento explicada na hora, e o ritmo acelera aos poucos. Bata a meta de pontos para ganhar estrelas e liberar a próxima fase, sem deixar o zelo do condomínio chegar a zero.</p>
+ <div class="ctl">
+  <div><b>Arrastar</b>Caixas, sacos de lixo e a lixeira interna cheia: segure e solte na lixeira certa.</div>
+  <div><b>Tocar</b>Itens com um anel piscando: cocô, xixi, barulho, janela pingando e porta aberta.</div>
+  <div><b>Emergência</b>Algumas vezes por plantão o jogo para com uma situação de risco. Escolha a atitude certa em 12 segundos: +25.</div>
+  <div><b>Fases</b>7 fases, de "Primeiro plantão" a "Plantão completo". Depois, níveis de síndico cada vez mais rápidos. Até 3 estrelas por fase.</div>
+  <div><b>Rapidez</b>Ações seguidas em até 3 segundos fazem combo até x5. Zelo alto no fim vira bônus.</div>
+ </div>
+ <h3 style="font-size:24px;margin-top:18px">O que aparece no prédio</h3>
+ <div class="leg" id="leg"></div>
+ <h3 style="font-size:24px;margin-top:18px">O que tira pontos</h3>
+ <ul>
+  <li>Colocar caixa de papelão na lixeira interna.</li>
+  <li>Colocar saco de lixo na lixeira interna já cheia.</li>
+  <li>Deixar problemas parados: quanto mais tempo, mais rápido o zelo cai. Barulho depois das 22h30 pesa mais.</li>
+ </ul>
+ <h3 style="font-size:24px;margin-top:18px">O que o regimento diz</h3>
+ <p>Regras do Regimento Interno aprovado em 7 de maio de 2025 que aparecem no jogo.</p>
+ <div class="dicas reg">
+  <div><b>Lixo</b>Em sacos resistentes, nas lixeiras do térreo e do subsolo ou na lixeira em frente ao prédio. Nunca em corredores, escadas ou portas (Art. 4º, XII e Art. 5º, IX).</div>
+  <div><b>Som</b>Sempre em "som ambiente", inclusive dentro do apartamento. Nada de gritaria ou móveis arrastados (Art. 4º, V e Art. 5º, XIII).</div>
+  <div><b>Lazer</b>Salão, gourmet e churrasqueiras: 8h às 22h30 de domingo a quinta; até 23h sexta, sábado e vésperas de feriado. Só com reserva (Art. 24 e 25).</div>
+  <div><b>Obras</b>8h às 12h e 14h às 18h; sábado 8h às 12h. Nunca em domingos e feriados (Art. 14).</div>
+  <div><b>Pets</b>Com coleira ou guia, pelo elevador de serviço, fora da piscina, do playground e da brinquedoteca. O tutor limpa fezes e urina (Art. 13).</div>
+  <div><b>Janelas e varandas</b>Proibido lavar jogando água, estender roupas e tapetes, fumar com a sacada aberta ou jogar objetos (Art. 5º).</div>
+  <div><b>Portas</b>Portas de entrada e portas corta-fogo sempre fechadas (Art. 4º, X).</div>
+  <div><b>Multas</b>Leve: meia quota. Média: uma quota (barulho, obras fora do horário). Grave: duas quotas (festa fora do horário, fogos, objetos pela janela) (Art. 42).</div>
+ </div>
+ <h3 style="font-size:24px;margin-top:18px">Dicas de segurança do prédio</h3>
+ <p>Tiradas do Manual do Proprietário. Elas aparecem nas emergências do plantão e no desafio.</p>
+ <div class="dicas">
+  <div><b>Gás</b>Procure vazamento só com espuma de sabão. Sentiu cheiro: feche o registro, abra janelas e não acione interruptores. Se continuar, avise o zelador e os bombeiros.</div>
+  <div><b>Incêndio</b>Avise a portaria, ligue para os bombeiros (193) e desça pela escada, nunca pelo elevador. Feche portas e janelas ao sair, sem trancar.</div>
+  <div><b>Elevador parado</b>Use o alarme ou o interfone. Só a empresa do elevador ou os bombeiros retiram passageiros. Sem energia, ele sobe ao andar de cima e abre.</div>
+  <div><b>Porta corta-fogo</b>Sempre fechada, sem calço, sem pregos ou ganchos. Para fechar, basta soltar.</div>
+  <div><b>Água</b>Vazamento: feche o registro do hidrômetro no hall do andar. Mantenha ralo e buzinote da área técnica limpos: a água pode chegar aos elevadores.</div>
+  <div><b>Elétrica</b>Nunca remova o disjuntor DR nem troque disjuntor por um mais forte sem trocar a fiação.</div>
+  <div><b>Furos</b>Proibido furar paredes até 40 cm do piso e o piso de varanda, cozinha, área de serviço e banheiros.</div>
+  <div><b>Sacada</b>A porta de correr só trava por dentro: cuidado para ninguém ficar preso do lado de fora.</div>
+ </div>
+ <p class="note">A capacidade da lixeira interna (6 sacos) e as pontuações são regras do jogo, não do regimento.</p>
+ <div class="row" style="max-width:360px"><button id="bComo">Ir para o plantão</button></div>
+</section>
+
+<section id="v-quiz" hidden><div class="card" id="qz"></div></section>
+
+<section id="v-missoes" hidden>
+ <h2 style="font-size:clamp(28px,4vw,40px)">Missões reais</h2>
+ <p>Faça no prédio, tire uma foto como prova e envie. O síndico confere e os pontos entram no ranking. Até 3 envios por dia, um por missão.</p>
+ <div class="mis" id="misL"></div>
+ <h3 style="margin-top:22px;font-size:24px">Meus envios deste mês</h3>
+ <div class="envs" id="meus"></div>
+ <div class="adm" id="adm" hidden>
+  <h3 style="font-size:24px">Painel do síndico: envios para conferir</h3>
+  <div class="envs" id="pend"></div>
+ </div>
+ <details class="sind" id="sind">
+  <summary>Área do síndico</summary>
+  <form id="sindF"><label for="sE">E-mail</label><input id="sE" type="email" autocomplete="username" required>
+   <label for="sS">Senha</label><input id="sS" type="password" autocomplete="current-password" required>
+   <div class="row"><button>Entrar como síndico</button></div></form>
+  <div id="sindO" hidden><p>Conectado como <b></b>.</p><div class="row"><button class="sec" id="sindSair" type="button">Sair</button></div></div>
+  <p class="note" id="sN"></p>
+ </details>
+ <input type="file" id="foto" accept="image/*" hidden>
+</section>
+
+<section id="v-ranking" hidden>
+ <div class="prize">
+  <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com mais pontos no fim do mês ganha uma reserva grátis do espaço.</p></div>
+  <div style="text-align:center"><div class="d" id="rkD">0</div><small>dias para acabar</small></div>
+ </div>
+ <ol class="rk" id="rk"></ol>
+ <p class="note" id="rkN"></p>
+</section>
+</main>
+
+<div id="game" hidden>
+ <div class="gh">
+  <div class="s"><small>Pontos</small><b id="hPts">0</b></div>
+  <div class="s"><small>Combo</small><b id="hCb">x1</b></div>
+  <div class="s"><small id="hHrL">Hora</small><b id="hHr">18:00</b></div>
+  <div class="z"><small id="hZl">Zelo 100%</small><div class="bar"><i id="hZb"></i></div></div>
+  <button id="bPa" aria-label="Pausar">II</button>
+  <button id="bSa" aria-label="Sair do jogo">✕</button>
+ </div>
+ <div id="msg" aria-live="polite"><span class="ic" id="msgI">★</span><span id="msgT"></span></div>
+ <div id="gArea">
+  <div id="cena">
+   <svg class="bgd" id="bgd" aria-hidden="true"></svg>
+   <div id="binI" role="button" aria-label="Lixeira interna">
+    <svg viewBox="0 0 100 120"><ellipse cx="50" cy="114" rx="42" ry="6" fill="#0003"/><path d="M14 30H86L80 112H20Z" fill="#1d3b6b"/><path d="M50 30H86L80 112H50Z" fill="#16305a"/><rect x="8" y="18" width="84" height="16" rx="5" fill="#2c5591"/><rect x="38" y="8" width="24" height="12" rx="4" fill="#2c5591"/></svg>
+    <div class="lv"><i id="binL" style="height:0"></i></div>
+    <span class="tag">Cheia! Arraste</span>
+   </div>
+   <div id="itens"></div>
+  </div>
+ </div>
+ <div class="ov" id="ovG" hidden><div class="box" id="boxG"></div></div>
+</div>
+
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="nuvem.js"></script>
+<script>
+{
+const CFG={silencio:[22.5,8],cap:6,dur:150,inicio:18,horas:16};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mesAt=()=>hoje().slice(0,7);
+const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+/* ---------- sprites ---------- */
+const SP={
+caixa:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="40" ry="6" fill="#0003"/><path d="M12 35 50 20 88 35 88 80 50 95 12 80Z" fill="#c8894a"/><path d="M50 50 88 35 88 80 50 95Z" fill="#a86d34"/><path d="M12 35 50 50 88 35 50 20Z" fill="#dba366"/><path d="M31 27 69 42" stroke="#efe0bd" stroke-width="7"/><path d="M22 60l18 7" stroke="#7a4a24" stroke-width="3"/></svg>',
+lixo:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="34" ry="6" fill="#0003"/><path d="M50 30C20 34 14 60 18 78c4 14 60 14 64 0 4-18-2-44-32-48Z" fill="#2b2f36"/><path d="M30 50c-2 12 0 24 6 32" stroke="#5a616c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 31 34 12M58 31 66 12" stroke="#2b2f36" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="31" r="7" fill="#ffd23f"/></svg>',
+sacao:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="94" rx="40" ry="6" fill="#0003"/><path d="M50 22C14 26 8 58 12 78c4 16 72 16 76 0 4-20-2-52-38-56Z" fill="#1d3b6b"/><path d="M26 46c-3 14-1 26 6 36" stroke="#4d6fa8" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M42 23 34 6M58 23 66 6" stroke="#1d3b6b" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="23" r="7" fill="#ffd23f"/><text x="50" y="66" text-anchor="middle" font-family=Montserrat font-weight="800" font-size="20" fill="#fff">CHEIO</text></svg>',
+coco:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="34" ry="7" fill="#0003"/><path d="M18 84c-4-14 12-18 16-18-6-10 6-20 14-18-2-12 10-18 14-26 8 12 10 22 2 28 12 2 14 14 4 18 16 2 18 16 8 20Z" fill="#7a4a24"/><path d="M36 68c10 4 22 4 30 0M44 52c8 3 14 2 18-2" stroke="#5a3418" stroke-width="3" fill="none"/><circle cx="22" cy="30" r="4" fill="#222"/><circle cx="80" cy="18" r="4" fill="#222"/><path d="M18 28h8M76 16h8" stroke="#fff" stroke-width="2"/></svg>',
+mancha:'<svg viewBox="0 0 100 100"><path d="M14 72c0-14 22-14 30-12 8-10 30-8 34 2 12 0 14 16 4 20-10 8-58 8-68-10Z" fill="#a4734a" opacity=".65"/><path d="M70 14h14v10H70zM72 24h10l4 30H68z" fill="#3aa4d8"/><rect x="66" y="10" width="8" height="6" fill="#1d3b6b"/><path d="M60 18 50 14M60 22 48 24M60 26 50 32" stroke="#3aa4d8" stroke-width="3" stroke-linecap="round"/></svg>',
+xixi:'<svg viewBox="0 0 100 100"><path d="M10 70c0-12 18-16 28-12 6-10 30-12 38-2 14-2 18 14 8 20-8 12-70 10-74-6Z" fill="#f5d33f" opacity=".8"/><ellipse cx="40" cy="66" rx="12" ry="4" fill="#fff" opacity=".6"/><path d="M50 20c-6 10-10 16-10 22a10 10 0 0 0 20 0c0-6-4-12-10-22Z" fill="#f5d33f"/></svg>',
+barulho:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#d7263d"/><path d="M24 40h12l16-14v48L36 60H24Z" fill="#fff"/><path d="M62 36c8 8 8 20 0 28M70 28c14 12 14 32 0 44" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>',
+agua:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#1e88c8"/><path d="M30 30h40l-5 34H35Z" fill="#fff"/><path d="M26 30h48" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M40 72c-3 5-5 8-5 11a5 5 0 0 0 10 0c0-3-2-6-5-11ZM60 70c-3 5-5 8-5 11a5 5 0 0 0 10 0c0-3-2-6-5-11Z" fill="#bfe6ff"/></svg>',
+obra:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f08a00"/><rect x="20" y="34" width="42" height="24" rx="6" fill="#fff"/><rect x="62" y="41" width="16" height="10" fill="#fff"/><path d="M78 46h10" stroke="#fff" stroke-width="4"/><rect x="28" y="56" width="15" height="26" rx="4" fill="#fff"/><path d="M12 30l6 6M12 64l6-4" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+tapete:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#7b4bb7"/><path d="M16 32h68" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M30 32h40v42l-6-5-7 5-7-5-7 5-7-5-6 5Z" fill="#ffd23f"/><path d="M30 45h40M30 58h40" stroke="#ff5a36" stroke-width="5"/></svg>',
+cigarro:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#5a616c"/><rect x="16" y="56" width="52" height="12" fill="#fff"/><rect x="68" y="56" width="14" height="12" fill="#ff8a00"/><path d="M30 46c-6-6 6-10 0-16M44 46c-6-6 6-10 0-16" stroke="#eee" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 82 82 18" stroke="#d7263d" stroke-width="8" stroke-linecap="round"/></svg>',
+festa:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#9b2fae"/><path d="M40 70V30l32-8v40" stroke="#fff" stroke-width="7" fill="none"/><circle cx="32" cy="70" r="10" fill="#fff"/><circle cx="64" cy="62" r="10" fill="#fff"/></svg>',
+calco:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff8a00"/><rect x="26" y="14" width="36" height="58" fill="#d7263d" stroke="#fff" stroke-width="4"/><path d="M14 80 86 80 86 52Z" fill="#ffd23f" stroke="#fff" stroke-width="4"/><path d="M40 80l10-7M56 80l12-9M70 80l10-8" stroke="#22152a" stroke-width="5"/></svg>',
+vaz:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#0b6fa4"/><path d="M16 32h40a12 12 0 0 1 12 12v8" stroke="#fff" stroke-width="10" fill="none"/><path d="M68 58c-5 8-8 12-8 16a8 8 0 0 0 16 0c0-4-3-8-8-16Z" fill="#9fdcff"/><path d="M42 60c-3 5-5 8-5 10a5 5 0 0 0 10 0c0-2-2-5-5-10Z" fill="#9fdcff"/></svg>',
+porta:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#ff5a36"/><rect x="30" y="22" width="40" height="58" fill="#bfe6f7" stroke="#fff" stroke-width="5"/><path d="M70 22 84 30V88L70 80" fill="#8fc9e0" stroke="#fff" stroke-width="4"/></svg>'
+};
+const TIPO={
+ caixa:{w:130,drag:1,peso:.5,nome:'Caixa de papelão',dica:'Arraste até a lixeira externa, na calçada.',pt:'+10'},
+ lixo:{w:100,drag:1,peso:.5,nome:'Saco de lixo',dica:'Arraste até a lixeira interna, no hall, ou direto para a lixeira externa, na calçada. As duas valem igual.',pt:'+5'},
+ sacao:{w:120,drag:1,peso:.7,nome:'Lixeira interna cheia',dica:'Com 6 sacos ela treme: arraste-a do hall até a lixeira externa.',pt:'+15'},
+ coco:{w:95,tap:1,peso:1,nome:'Cocô de pet',dica:'O tutor limpa na hora. Toque para recolher, depois no borrifador para higienizar.',pt:'+12'},
+ mancha:{w:100,tap:1,peso:.6,nome:'Higienizar',dica:''},
+ xixi:{w:110,tap:1,peso:.8,nome:'Xixi de pet',dica:'Toque para limpar e desinfetar.',pt:'+7'},
+ barulho:{w:105,tap:1,peso:.8,nome:'Som alto no apartamento',dica:'Som sempre em "som ambiente". Toque para pedir que abaixem. Vale o dobro depois das 22h30.',pt:'+6/12'},
+ agua:{w:105,tap:1,peso:.9,nome:'Janela lavada com balde',dica:'Proibido limpar janela e guarda-corpo jogando água: molha os aptos de baixo. Toque para avisar.',pt:'+9'},
+ porta:{w:100,tap:1,peso:.6,nome:'Porta de vidro aberta',dica:'Parquinho e varanda gourmet: se chover com a porta aberta, alaga. Toque para fechar.',pt:'+8'},
+ obra:{w:105,tap:1,peso:.9,nome:'Obra fora do horário',dica:'Obras só das 8h às 12h e das 14h às 18h; sábado até 12h. Toque para pedir que parem.',pt:'+10'},
+ tapete:{w:105,tap:1,peso:.5,nome:'Toalha no guarda-corpo',dica:'Proibido estender roupas e tapetes em janelas e varandas. Toque para avisar.',pt:'+6'},
+ cigarro:{w:95,tap:1,peso:.6,nome:'Cigarro em área comum',dica:'Proibido fumar em áreas comuns, janelas, sacadas abertas e elevadores. Toque para orientar.',pt:'+6'},
+ festa:{w:115,tap:1,peso:1.1,nome:'Festa após o horário',dica:'Salão e churrasqueiras: até 22h30 (dom. a qui.) e 23h (sex., sáb. e vésperas). Toque para encerrar.',pt:'+12'},
+ calco:{w:100,tap:1,peso:.7,nome:'Calço na porta corta-fogo',dica:'A porta da escada deve fechar sozinha. Toque para tirar o calço.',pt:'+8'},
+ vaz:{w:105,tap:1,peso:1,nome:'Vazamento na área técnica',dica:'Toque para fechar o registro antes que a água chegue aos elevadores.',pt:'+10'}
+};
+$('#leg').innerHTML=['caixa','lixo','sacao','coco','xixi','barulho','festa','obra','agua','tapete','cigarro','porta','calco','vaz'].map(k=>`<div>${SP[k]}<span><b>${TIPO[k].nome}</b>${TIPO[k].dica}</span><em>${TIPO[k].pt}</em></div>`).join('');
+
+/* ---------- cenários: deitado e em pé ---------- */
+const LAND={W:1600,H:1000,gy:570,b:[250,60,1350],cols:[420,660,940,1180],rows:[150,300,450],ww:150,wh:104,k:1,
+ z:{hall:[10,590,400,400],salao:[420,590,390,400],jardim:[820,590,390,400],cal:[1220,590,380,410]}};
+const PORT={W:1000,H:1600,gy:620,b:[90,60,910],cols:[215,405,595,785],rows:[150,300,450],ww:130,wh:100,k:1.35,
+ z:{hall:[10,640,485,470],salao:[505,640,485,470],jardim:[10,1120,485,470],cal:[505,1120,485,470]}};
+const WIDE={W:1600,H:800,gy:390,b:[250,40,1350],cols:[420,660,940,1180],rows:[100,205,310],ww:140,wh:70,lf:28,k:1.25,
+ z:{hall:[10,405,400,390],salao:[420,405,390,390],jardim:[820,405,390,390],cal:[1220,405,380,395]}};
+const DEC={
+ hall:'<rect width="400" height="400" rx="10" fill="#f6efe5"/><rect y="290" width="400" height="110" fill="#d9c7b0"/><rect x="250" y="70" width="110" height="200" rx="8" fill="#b0453a"/><rect x="262" y="84" width="86" height="40" rx="4" fill="#d9ecf2"/><circle cx="340" cy="175" r="7" fill="#ffd23f"/><rect x="255" y="36" width="100" height="28" rx="5" fill="#0d5a32"/><text x="305" y="57" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="19" fill="#fff">ESCADA</text>',
+ salao:'<rect width="400" height="400" rx="10" fill="#efe9e1"/><rect x="170" y="16" width="60" height="22" rx="3" fill="#fbfaf7" stroke="#d8d2c8" stroke-width="2"/><rect y="330" width="400" height="70" fill="#dcd6cc"/><path d="M0 365H400M130 330V400M270 330V400" stroke="#cfc8bc" stroke-width="2"/><rect x="36" y="56" width="328" height="278" fill="#f4f3ef" stroke="#d6d1c8" stroke-width="3"/><rect x="50" y="70" width="300" height="252" fill="#dfe9f0"/><ellipse cx="150" cy="105" rx="40" ry="14" fill="#fff"/><ellipse cx="250" cy="120" rx="34" ry="11" fill="#fff"/><rect x="50" y="70" width="70" height="170" fill="#a59e95"/><rect x="290" y="70" width="60" height="252" fill="#b7b0a6"/><path d="M120 200L160 182L215 200L260 186L290 198V216H120Z" fill="#c8643a"/><rect x="120" y="214" width="170" height="26" fill="#d9d3c9"/><path d="M182 200q-6-24 6-34q4 18-6 34M268 205q-4-20 8-28q2 16-8 28" fill="#3f8a4a"/><rect x="150" y="222" width="105" height="22" rx="6" fill="#ece5d4"/><rect x="146" y="234" width="113" height="10" rx="4" fill="#d9d0bb"/><rect x="50" y="240" width="300" height="82" fill="#a88d74"/><path d="M50 262H350M50 288H350M50 308H350M110 240V262M210 262V288M150 288V308M260 240V262M300 288V308" stroke="#8f7560" stroke-width="2"/><g><rect x="50" y="70" width="156" height="252" fill="#a9d4e866" stroke="#f7f7f4" stroke-width="9"/><rect x="50" y="70" width="156" height="252" fill="none" stroke="#c9c6bf" stroke-width="2"/><rect x="55" y="232" width="146" height="18" fill="#2f5a3e"/><text x="64" y="245" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#e9efe6">VARANDAS</text><text x="114" y="245" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#e9efe6">VARANDAS</text><rect x="58" y="182" width="5" height="26" rx="2" fill="#8b8f93"/></g><g class="folha" data-dx="144"><rect x="194" y="70" width="156" height="252" fill="#a9d4e866" stroke="#f7f7f4" stroke-width="9"/><rect x="194" y="70" width="156" height="252" fill="none" stroke="#c9c6bf" stroke-width="2"/><rect x="199" y="232" width="146" height="18" fill="#2f5a3e"/><text x="208" y="245" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#e9efe6">VARANDAS</text><text x="258" y="245" font-family="Montserrat,sans-serif" font-weight="800" font-size="8" fill="#e9efe6">VARANDAS</text><rect x="334" y="182" width="5" height="26" rx="2" fill="#8b8f93"/></g>',
+ jardim:'<rect width="400" height="400" rx="10" fill="#d9cfbf"/><g fill="#9c5a3c"><rect x="8" y="300" width="24" height="9" rx="1"/><rect x="36" y="300" width="24" height="9" rx="1"/><rect x="64" y="300" width="24" height="9" rx="1"/><rect x="92" y="300" width="24" height="9" rx="1"/><rect x="120" y="300" width="24" height="9" rx="1"/><rect x="148" y="300" width="24" height="9" rx="1"/><rect x="176" y="300" width="24" height="9" rx="1"/><rect x="204" y="300" width="24" height="9" rx="1"/><rect x="232" y="300" width="24" height="9" rx="1"/><rect x="260" y="300" width="24" height="9" rx="1"/><rect x="288" y="300" width="24" height="9" rx="1"/><rect x="316" y="300" width="24" height="9" rx="1"/><rect x="344" y="300" width="24" height="9" rx="1"/><rect x="372" y="300" width="24" height="9" rx="1"/><rect x="22" y="312" width="24" height="9" rx="1"/><rect x="50" y="312" width="24" height="9" rx="1"/><rect x="78" y="312" width="24" height="9" rx="1"/><rect x="106" y="312" width="24" height="9" rx="1"/><rect x="134" y="312" width="24" height="9" rx="1"/><rect x="162" y="312" width="24" height="9" rx="1"/><rect x="190" y="312" width="24" height="9" rx="1"/><rect x="218" y="312" width="24" height="9" rx="1"/><rect x="246" y="312" width="24" height="9" rx="1"/><rect x="274" y="312" width="24" height="9" rx="1"/><rect x="302" y="312" width="24" height="9" rx="1"/><rect x="330" y="312" width="24" height="9" rx="1"/><rect x="358" y="312" width="24" height="9" rx="1"/><rect x="386" y="312" width="24" height="9" rx="1"/><rect x="8" y="324" width="24" height="9" rx="1"/><rect x="36" y="324" width="24" height="9" rx="1"/><rect x="64" y="324" width="24" height="9" rx="1"/><rect x="92" y="324" width="24" height="9" rx="1"/><rect x="120" y="324" width="24" height="9" rx="1"/><rect x="148" y="324" width="24" height="9" rx="1"/><rect x="176" y="324" width="24" height="9" rx="1"/><rect x="204" y="324" width="24" height="9" rx="1"/><rect x="232" y="324" width="24" height="9" rx="1"/><rect x="260" y="324" width="24" height="9" rx="1"/><rect x="288" y="324" width="24" height="9" rx="1"/><rect x="316" y="324" width="24" height="9" rx="1"/><rect x="344" y="324" width="24" height="9" rx="1"/><rect x="372" y="324" width="24" height="9" rx="1"/></g><rect y="336" width="400" height="64" fill="#cfcac0"/><path d="M40 336H360" stroke="#a9a39a" stroke-width="5"/><rect x="36" y="46" width="328" height="290" fill="#f7f7f4" stroke="#d6d1c8" stroke-width="3"/><rect x="48" y="58" width="304" height="268" fill="#dde8ef"/><path d="M300 58q30 6 52 30v-30Z M290 70q25-10 40 20q-30-8-40-20M330 64q20 14 22 40q-20-14-22-40" fill="#3d8b4a"/><rect x="230" y="140" width="122" height="62" fill="none" stroke="#2c5fbf" stroke-width="3"/><path d="M230 160H352M230 180H352M260 140V202M290 140V202M320 140V202" stroke="#2c5fbf" stroke-width="1.5" opacity=".6"/><rect x="230" y="200" width="122" height="24" fill="#e7e0d4"/><rect x="48" y="58" width="56" height="268" fill="#a2553a"/><path d="M48 80H104M48 102H104M48 124H104M48 146H104M48 168H104M48 190H104M48 212H104M48 234H104M48 256H104M48 278H104M48 300H104" stroke="#874530" stroke-width="2"/><rect x="62" y="170" width="18" height="24" fill="#d7263d"/><path d="M104 236L250 228L262 268L104 280Z" fill="#3aa35a"/><path d="M200 232L262 228L300 300L240 300Z" fill="#2f63c8"/><rect x="104" y="270" width="248" height="56" fill="#b88a5e"/><path d="M104 292H352M104 312H352M150 270V292M230 292V312M300 270V292" stroke="#9c7149" stroke-width="2"/><path d="M118 140L158 118L198 140Z" fill="#d7263d"/><path d="M122 140V250M194 140V250" stroke="#2f63c8" stroke-width="6"/><path d="M122 196H194" stroke="#f5c400" stroke-width="8"/><path d="M158 150V196" stroke="#e46d2d" stroke-width="5"/><path d="M190 200L232 262" stroke="#47c1b3" stroke-width="14" stroke-linecap="round"/><path d="M140 200v36M154 200v36" stroke="#555" stroke-width="2"/><rect x="134" y="234" width="26" height="6" rx="2" fill="#f5c400"/><path d="M296 268l40-20" stroke="#d7263d" stroke-width="6"/><path d="M300 262l40-20" stroke="#f5c400" stroke-width="5"/><path d="M300 270v14M334 252v26" stroke="#222" stroke-width="4"/><g><rect x="48" y="58" width="106" height="268" fill="#a9d4e866" stroke="#f7f7f4" stroke-width="9"/><rect x="48" y="58" width="106" height="268" fill="none" stroke="#c9c6bf" stroke-width="2"/><rect x="54" y="168" width="94" height="5" fill="#1d1d1f"/><rect x="54" y="208" width="94" height="5" fill="#1d1d1f"/><rect x="54" y="262" width="94" height="5" fill="#1d1d1f"/><rect x="56" y="178" width="5" height="26" rx="2" fill="#8b8f93"/></g><g><rect x="148" y="58" width="106" height="268" fill="#a9d4e866" stroke="#f7f7f4" stroke-width="9"/><rect x="148" y="58" width="106" height="268" fill="none" stroke="#c9c6bf" stroke-width="2"/><rect x="154" y="168" width="94" height="5" fill="#1d1d1f"/><rect x="154" y="208" width="94" height="5" fill="#1d1d1f"/><rect x="154" y="262" width="94" height="5" fill="#1d1d1f"/><rect x="156" y="178" width="5" height="26" rx="2" fill="#8b8f93"/></g><g class="folha" data-dx="94"><rect x="246" y="58" width="106" height="268" fill="#a9d4e866" stroke="#f7f7f4" stroke-width="9"/><rect x="246" y="58" width="106" height="268" fill="none" stroke="#c9c6bf" stroke-width="2"/><rect x="252" y="168" width="94" height="5" fill="#1d1d1f"/><rect x="252" y="208" width="94" height="5" fill="#1d1d1f"/><rect x="336" y="178" width="5" height="26" rx="2" fill="#8b8f93"/></g>',
+ cal:'<rect width="400" height="400" fill="#c9c5c0"/><path d="M0 110H400M0 230H400M135 0V400M270 0V400" stroke="#b2ada6" stroke-width="4"/><rect y="372" width="400" height="28" fill="#55524f"/><ellipse cx="200" cy="362" rx="160" ry="14" fill="#0003"/><rect x="35" y="200" width="330" height="155" rx="14" fill="#2f9e5b"/><rect x="35" y="200" width="330" height="50" rx="10" fill="#237a45"/><rect x="20" y="180" width="360" height="34" rx="10" fill="#1d6b3c"/><circle cx="70" cy="362" r="12" fill="#333"/><circle cx="330" cy="362" r="12" fill="#333"/><text x="200" y="305" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="36" fill="#fff">Lixeira externa</text>'
+};
+const NOMES={hall:'Hall',salao:'Varanda gourmet',jardim:'Parquinho',cal:'Calçada'};
+function palm(x,g,h){let o=`<g transform="translate(${x} ${g})"><path d="M0 0Q${h*.14} ${-h*.5} ${h*.05} ${-h}" stroke="#7a4f2a" stroke-width="${h*.06}" fill="none" stroke-linecap="round"/>`;const tx=h*.05,ty=-h,R=h*.34;[[-170,'#2f8f3e'],[-130,'#1f6b2e'],[-95,'#3aa64b'],[-55,'#2f8f3e'],[-15,'#1f6b2e'],[20,'#2f8f3e']].forEach(([a,c])=>{const r=a*Math.PI/180,cx=tx+Math.cos(r)*R*.5,cy=ty+Math.sin(r)*R*.5+R*.14;o+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(R*.56).toFixed(1)}" ry="${(R*.13).toFixed(1)}" fill="${c}" transform="rotate(${a} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`});return o+`<circle cx="${tx}" cy="${ty+4}" r="${h*.035}" fill="#6b4423"/></g>`}
+// ponto local (caixa 400x400 da zona) para coordenada do cenário
+const Z=(L,z,px,py)=>{const r=L.z[z];return{x:r[0]+px*r[2]/400,y:r[1]+py*r[3]/400}};
+const ZR=(L,z,a)=>{const p=Z(L,z,a[0],a[2]),q=Z(L,z,a[1],a[3]);return[p.x,q.x,p.y,q.y]};
+function janelas(L){const J=[];L.rows.forEach((y,f)=>L.cols.forEach((x,c)=>J.push({x,y,ap:(3-f)+'0'+(c+1),and:3-f})));return J}
+function desenho(L,pre){
+ const g=L.gy,[b0,b1,b2]=L.b,ww=L.ww,wh=L.wh,gap=L.rows[1]-L.rows[0],wb=Math.min(30,gap-wh-12),fb=Math.round(wb*.72);
+ const t0=L.cols[1]-ww/2-24,t1=L.cols[2]+ww/2+24;
+ let s=`<defs><linearGradient id="${pre}S" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ceu,#6cc3f5)"/><stop offset="1" stop-color="var(--ceu2,#dff3ff)"/></linearGradient>
+ <linearGradient id="${pre}V" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6f3ff" stop-opacity=".9"/><stop offset="1" stop-color="#7cc4e4" stop-opacity=".6"/></linearGradient></defs>
+ <rect width="${L.W}" height="${g+10}" fill="url(#${pre}S)"/><circle class="astro" cx="${L.W-110}" cy="${b1+50}" r="42" fill="#ffe27a"/>
+ <g fill="#fff" opacity=".22"><rect x="0" y="${g-300}" width="${b0-40}" height="310"/><rect x="${b2+40}" y="${g-260}" width="${L.W-b2-40}" height="270"/></g>
+ <rect x="${b0}" y="${b1+10}" width="${b2-b0}" height="${g-b1}" fill="#f7f5ef"/>
+ <rect x="${t0}" y="${b1+10}" width="${t1-t0}" height="${g-b1}" fill="#c4532a"/><rect x="${t1-18}" y="${b1+10}" width="18" height="${g-b1}" fill="#a9431f"/>
+ <rect x="${b2-46}" y="${b1+10}" width="46" height="${g-b1}" fill="#e4e0d6"/>
+ <rect x="${b0-14}" y="${b1-8}" width="${b2-b0+28}" height="26" rx="6" fill="#dcd7cc"/><rect x="${(b0+b2)/2-90}" y="${b1-40}" width="180" height="34" rx="4" fill="#ebe7de"/>`;
+ s+=janelas(L).map(j=>`<rect x="${j.x-ww/2}" y="${j.y-wh/2}" width="${ww}" height="${wh}" rx="4" fill="#fff"/><rect x="${j.x-ww/2+8}" y="${j.y-wh/2+7}" width="${ww-16}" height="${wh-14}" fill="var(--win,#bfe3f5)"/><path d="M${j.x} ${j.y-wh/2+7}v${wh-14}" stroke="#fff" stroke-width="5"/><rect x="${j.x-ww/2-12}" y="${j.y+wh/2-4}" width="${ww+24}" height="${wb}" rx="3" fill="#a8d8ec" fill-opacity=".8" stroke="#fff" stroke-width="3"/><text x="${j.x}" y="${j.y+wh/2-4+wb*.78}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="${fb}" fill="#0a3d23">${j.ap}</text>`).join('');
+ s+=palm(b0-10,g,Math.min(300,g*.55))+palm(b2+14,g,Math.min(260,g*.47));
+ s+=`<rect y="${g}" width="${L.W}" height="${L.H-g}" fill="#e7e2d6"/><rect y="${g}" width="${L.W}" height="16" fill="#0d5a32"/>`;
+ const fs=Math.round(28*Math.min(1.3,L.k));
+ for(const k in L.z){const r=L.z[k],w=NOMES[k].length*fs*.64+fs*1.3;s+=`<g data-z="${k}" transform="translate(${r[0]} ${r[1]}) scale(${r[2]/400} ${r[3]/400})">${DEC[k].replace(/gV/g,pre+'V')}</g><rect x="${r[0]+12}" y="${r[1]+12}" width="${w.toFixed(0)}" height="${fs*1.55}" rx="${fs*.78}" fill="#0d5a32"/><text x="${r[0]+12+fs*.65}" y="${r[1]+12+fs*1.1}" font-family="Montserrat,sans-serif" font-weight="800" font-size="${fs}" fill="#fff">${NOMES[k]}</text>`}
+ return s;
+}
+$('#pv').innerHTML=`<svg viewBox="0 0 1600 1000" role="img" aria-label="Prédio do jogo com hall, varanda gourmet, parquinho e calçada">${desenho(LAND,'p')}</svg>`;
+
+/* ---------- estado ---------- */
+const cena=$('#cena'),itens=$('#itens'),binI=$('#binI'),game=$('#game');
+let L=LAND,JAN=[],G=null,seq=0,drag=null,dicaT=0,vistas={},R_INT,R_EXT,BIN;
+const FASES=[
+ {n:'Primeiro plantão',d:'Aprenda a usar as lixeiras.',novos:[['lixo',0]],meta:60},
+ {n:'Dia de mudança',d:'Chegam as caixas de papelão.',novos:[['caixa',10]],meta:90},
+ {n:'Pets no condomínio',d:'Cocô e xixi nas áreas comuns.',novos:[['coco',10],['xixi',32]],meta:120},
+ {n:'Som ambiente',d:'Barulho e festa fora de hora.',novos:[['barulho',8],['festa',30]],meta:150},
+ {n:'Portas fechadas',d:'Porta de vidro e porta corta-fogo.',novos:[['porta',8],['calco',30]],meta:180,em:1},
+ {n:'Janelas e varandas',d:'Balde, toalha e obra fora de hora.',novos:[['agua',8],['tapete',28],['obra',48]],meta:210,em:2},
+ {n:'Plantão completo',d:'Cigarro e vazamento entram no jogo.',novos:[['cigarro',8],['vaz',30]],meta:240,em:2}
+];
+const fase=f=>f<=FASES.length?FASES[f-1]:{n:'Síndico nível '+(f-FASES.length),d:'Tudo junto e cada vez mais rápido.',novos:[],meta:240+30*(f-FASES.length),em:3};
+const durF=f=>Math.min(120,70+(f-1)*7);
+const ritmo=(f,t,d)=>{const a=Math.max(1.1,3.4-(f-1)*.25),b=Math.max(.7,a-.9);return a+(b-a)*Math.min(1,t/d)};
+function tiposIniciais(f){const s=new Set();FASES.forEach((F,i)=>{if(i+1<f)F.novos.forEach(n=>s.add(n[0]))});fase(f).novos.forEach(n=>{if(!n[1])s.add(n[0])});return s}
+const REGRA={
+ lixo:'Lixo em sacos resistentes, nas lixeiras do térreo e do subsolo ou na lixeira em frente ao prédio. Nunca em corredores, escadas ou portas (Art. 4º, XII e Art. 5º, IX).',
+ sacao:'Lixeira interna cheia não recebe mais sacos: leve tudo para a lixeira em frente ao prédio, zelando pela limpeza no caminho (Art. 4º, XII).',
+ caixa:'Combinado do condomínio: caixas vão desmontadas para a lixeira em frente ao prédio, para não lotar as lixeiras internas.',
+ coco:'O tutor é responsável pela limpeza de fezes e urina do pet nas áreas comuns, e o pet anda sempre de coleira ou guia (Art. 13, IV).',
+ xixi:'Urina do pet em área comum: o tutor limpa e desinfeta na hora (Art. 13, IV).',
+ barulho:'Som e instrumentos sempre em "som ambiente", inclusive dentro do apartamento. Gritaria e móveis arrastados são proibidos (Art. 4º, V e Art. 5º, XIII).',
+ festa:'Salão, gourmet e churrasqueiras: até 22h30 de domingo a quinta e até 23h sexta, sábado e vésperas, sem tolerância. Infração grave: duas quotas (Art. 24 e 42).',
+ porta:'Combinado do condomínio: as portas de vidro do parquinho e da varanda gourmet ficam sempre fechadas, porque a chuva entra e alaga. As portas de entrada também ficam sempre fechadas (Art. 4º, X).',
+ calco:'Portas corta-fogo sempre fechadas (Art. 4º, X), sem calço, prego ou gancho (Manual do Proprietário).',
+ agua:'Proibido limpar a parte externa de janelas e do guarda-corpo jogando água com balde ou mangueira (Art. 5º, VII).',
+ tapete:'Proibido estender, bater ou secar tapetes, lençóis e roupas nas janelas e no guarda-corpo, e instalar varal suspenso (Art. 5º, VI).',
+ obra:'Obras e instalações: 8h às 12h e 14h às 18h; sábado 8h às 12h; nunca domingos e feriados. Infração média: uma quota (Art. 14 e 42).',
+ cigarro:'Proibido fumar em áreas comuns, janelas, sacadas abertas e elevadores (Art. 5º, V).',
+ vaz:'Vazamento: feche o registro do hidrômetro no hall do andar ou o registro do lavabo. A água pode chegar aos elevadores (Manual do Proprietário).'
+};
+const novoJogo=f=>{const F=fase(f),d=durF(f),k=F.em||0;return{f,dur:d,meta:F.meta,on:false,t:0,pts:0,combo:1,ult:-9,zelo:100,its:new Map(),interna:0,spawn:1.5,portas:{},acertos:0,erros:0,porta:false,calco:false,festa:false,emT:0,emOk:0,usadas:[],tipos:tiposIniciais(f),novos:F.novos.filter(n=>n[1]>0).map(n=>[...n]),emTimes:Array.from({length:k},(_,i)=>d*(i+1)/(k+1)),forcar:null,sacaoVisto:false}};
+const hora=t=>(CFG.inicio+t/(G?G.dur:CFG.dur)*CFG.horas)%24;
+const silencio=h=>h>=CFG.silencio[0]||h<CFG.silencio[1];
+const obraOk=h=>(h>=8&&h<12)||(h>=14&&h<18);
+const fmtH=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.floor((h%1)*6)*10).padStart(2,'0');
+const pct=(x,y,el)=>{el.style.left=x/L.W*100+'%';el.style.top=y/L.H*100+'%'};
+
+function montar(){
+ const a=$('#gArea');const ra=a.clientWidth/a.clientHeight;L=ra<1.05?PORT:ra>1.75?WIDE:LAND;
+ $('#bgd').setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);$('#bgd').innerHTML=desenho(L,'g');
+ JAN=janelas(L);
+ BIN=Z(L,'hall',110,300);const bw=130*L.z.hall[2]/400;
+ binI.style.width=bw/L.W*100+'%';pct(BIN.x,BIN.y,binI);
+ R_INT=ZR(L,'hall',[0,230,140,400]);R_EXT=ZR(L,'cal',[0,400,140,400]);
+ encaixar();
+}
+function encaixar(){
+ const a=$('#gArea'),aw=a.clientWidth-8,ah=a.clientHeight-8,r=L.W/L.H;
+ let w=aw,h=aw/r;if(h>ah){h=ah;w=ah*r}
+ cena.style.width=w+'px';cena.style.height=h+'px';
+}
+addEventListener('resize',()=>{if(!game.hidden)encaixar()});
+document.addEventListener('fullscreenchange',()=>{if(!game.hidden)setTimeout(encaixar,50)});
+
+function ceu(h){
+ let a,b,w,c;
+ if(h>=6&&h<17){a='#8fd3ff';b='#e2f5ff';w='#bfe3f5';c='#ffe27a'}
+ else if(h>=17&&h<19||h>=5&&h<6){a='#f07a5a';b='#ffd0a0';w='#ffe6a8';c='#ffb347'}
+ else if(h>=19&&h<21){a='#4b3a7a';b='#c76b7e';w='#ffd86b';c='#fff3c4'}
+ else{a='#0f1d3a';b='#2b3a6b';w='#ffd86b';c='#f3f0e0'}
+ const s=cena.style;s.setProperty('--ceu',a);s.setProperty('--ceu2',b);s.setProperty('--win',w);
+ const as=cena.querySelector('.astro');if(as)as.setAttribute('fill',c);
+}
+
+const AREAS={hall:[[40,385,85,375],[0,235,150,400]],salao:[[30,370,300,385],null],jardim:[[30,370,300,385],null],cal:[[70,300,85,135],null]};
+function livre(zona){
+ const [a,ex]=AREAS[zona];
+ for(let i=0;i<30;i++){
+  const px=a[0]+Math.random()*(a[1]-a[0]),py=a[2]+Math.random()*(a[3]-a[2]);
+  if(ex&&px>ex[0]&&px<ex[1]&&py>ex[2]&&py<ex[3])continue;
+  const p=Z(L,zona,px,py);let ok=true;
+  for(const it of G.its.values())if(Math.hypot(it.x-p.x,it.y-p.y)<80*L.k){ok=false;break}
+  if(ok)return p;
+ }
+ return null;
+}
+function criar(tipo,x,y,extra){
+ const id='i'+(++seq),el=document.createElement('div');
+ el.className='it novo'+(TIPO[tipo].tap?' tap':'');el.dataset.id=id;
+ pct(x,y,el);el.style.width=TIPO[tipo].w*L.k/L.W*100+'%';
+ el.innerHTML=SP[tipo];el.setAttribute('aria-label',TIPO[tipo].nome);
+ itens.appendChild(el);
+ const it={id,tipo,x,y,el,born:G.t,...extra};G.its.set(id,it);
+ if(!vistas[tipo]&&TIPO[tipo].dica){vistas[tipo]=1;dica(TIPO[tipo].nome+': '+TIPO[tipo].dica)}
+ return it;
+}
+function tirar(it){it.el.remove();G.its.delete(it.id);if(it.jan!=null)JAN[it.jan].ev=null;if(it.tipo==='porta')portaAberta(it.z,false);if(it.tipo==='calco')G.calco=false;if(it.tipo==='festa')G.festa=false}
+function portaAberta(z,v){if(!z){['salao','jardim'].forEach(k=>portaAberta(k,false));return}G.portas[z]=v;const f=cena.querySelector('[data-z="'+z+'"] .folha');if(f)f.setAttribute('transform',v?'translate(-'+f.dataset.dx+' 0)':'')}
+const portaLivre=()=>['salao','jardim'].filter(k=>!G.portas[k]);
+
+function spawn(){
+ const h=hora(G.t),q=silencio(h),dia=h>=8&&h<18;
+ const W0=[['lixo',30],['caixa',22],['coco',13],['xixi',10],['barulho',q?18:6],['agua',7],['porta',portaLivre().length?7:0],['calco',G.calco?0:5],['vaz',5],['obra',obraOk(h)?0:7],['tapete',5],['cigarro',5],['festa',(q&&!G.festa)?8:0]];
+ const W=W0.filter(w=>G.tipos.has(w[0]));
+ let r=Math.random()*W.reduce((s,w)=>s+w[1],0),t=W.length?W[0][0]:'lixo';
+ for(const[k,w]of W){if((r-=w)<0){t=k;break}}
+ if(G.forcar){t=G.forcar;G.forcar=null;if(t==='festa'&&G.festa||t==='calco'&&G.calco||t==='porta'&&!portaLivre().length)return}
+ if(['barulho','agua','vaz','obra','tapete'].includes(t)){
+  const ops=JAN.map((j,i)=>i).filter(i=>!JAN[i].ev&&(t!=='agua'||JAN[i].and>1));
+  if(!ops.length)return;const i=ops[Math.floor(Math.random()*ops.length)],j=JAN[i];
+  const it=criar(t,j.x,j.y-6,{jan:i});j.ev=it.id;return;
+ }
+ if(t==='festa'){G.festa=true;const p=Z(L,'salao',95,215);criar('festa',p.x,p.y);return}
+ if(t==='cigarro'){const p=livre(['hall','salao','jardim'][Math.floor(Math.random()*3)]);if(p)criar('cigarro',p.x,p.y);return}
+ if(t==='calco'){G.calco=true;const p=Z(L,'hall',305,250);criar('calco',p.x,p.y);return}
+ if(t==='porta'){const ls=portaLivre(),z=ls[Math.floor(Math.random()*ls.length)];portaAberta(z,true);const p=Z(L,z,200,200);criar('porta',p.x,p.y,{z});return}
+ const r2=Math.random(),zona=t==='coco'||t==='xixi'?(r2<.45?'hall':r2<.8?'cal':'salao'):(Math.random()<.6?'hall':'salao');
+ const p=livre(zona);if(p)criar(t,p.x,p.y);
+}
+
+let dicaOn=false;
+function dica(txt,bad){dicaOn=true;$('#msg').className=bad?'bad':'tip';$('#msgI').textContent=bad?'!':'i';$('#msgT').textContent=txt;clearTimeout(dicaT);dicaT=setTimeout(()=>{dicaOn=false;status()},bad?4200:3600)}
+function status(){if(dicaOn||!G)return;const m=$('#msg'),f=G.pts>=G.meta?'meta batida!':'faltam '+(G.meta-G.pts);const t='Fase '+G.f+' · '+fase(G.f).n+' · meta '+G.meta+' pts ('+f+')';if(m.className)m.className='';$('#msgI').textContent='★';if($('#msgT').textContent!==t)$('#msgT').textContent=t}
+function flut(x,y,txt,cor){const f=document.createElement('div');f.className='fl';f.textContent=txt;pct(x,y,f);f.style.color=cor;itens.appendChild(f);setTimeout(()=>f.remove(),1000)}
+function vibra(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function ganha(n,x,y,extra){
+ if(G.t-G.ult<3)G.combo=Math.min(5,G.combo+1);else G.combo=1;
+ G.ult=G.t;const v=n*G.combo;G.pts+=v;G.acertos++;G.zelo=Math.min(100,G.zelo+3);
+ flut(x,y,'+'+v+(extra||''),'#ffd23f');vibra(15);hud();
+}
+function perde(n,x,y,txt){G.pts=Math.max(0,G.pts-n);G.combo=1;G.erros++;G.zelo=Math.max(0,G.zelo-6);flut(x,y,'-'+n,'#ff4d5e');dica(txt,true);vibra([40,40,40]);hud()}
+function binUI(){$('#binL').style.height=Math.min(100,G.interna/CFG.cap*100)+'%';binI.classList.toggle('cheia',G.interna>=CFG.cap)}
+
+/* ---------- toque e arraste ---------- */
+const pt=e=>{const r=cena.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*L.W,y:(e.clientY-r.top)/r.height*L.H}};
+const dentro=(p,r)=>p.x>r[0]&&p.x<r[1]&&p.y>r[2]&&p.y<r[3];
+cena.addEventListener('pointerdown',e=>{
+ if(!G||!G.on||drag)return;
+ const el=e.target.closest('.it');let it=el&&G.its.get(el.dataset.id);
+ if(!it&&e.target.closest('#binI')){
+  if(G.interna>=CFG.cap){G.interna=0;binUI();it=criar('sacao',BIN.x,BIN.y);}
+  else{dica('A lixeira interna ainda tem espaço ('+G.interna+' de '+CFG.cap+'). Só leve para fora quando encher.');return}
+ }
+ if(!it)return;
+ e.preventDefault();
+ if(TIPO[it.tipo].tap){tocar(it);return}
+ const p=pt(e);drag={it,dx:it.x-p.x,dy:it.y-p.y,ox:it.x,oy:it.y,pid:e.pointerId};it.el.classList.add('drag');it.el.classList.remove('novo');
+ try{cena.setPointerCapture(e.pointerId)}catch(_){}
+});
+cena.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;e.preventDefault();const p=pt(e);drag.it.x=p.x+drag.dx;drag.it.y=p.y+drag.dy;pct(drag.it.x,drag.it.y,drag.it.el)});
+const soltar=e=>{
+ if(!drag||e.pointerId!==drag.pid)return;const {it,ox,oy}=drag,p={x:it.x,y:it.y};it.el.classList.remove('drag');drag=null;
+ const ext=dentro(p,R_EXT),int=dentro(p,R_INT);
+ if(it.tipo==='caixa'){
+  if(ext){ganha(10,it.x,it.y);tirar(it);return}
+  if(int)perde(5,it.x,it.y,'Caixa não vai na lixeira interna: entope e ocupa espaço. Leve desmontada para a lixeira em frente ao prédio.');
+ }else if(it.tipo==='lixo'){
+  if(int){if(G.interna>=CFG.cap)perde(5,it.x,it.y,'Lixeira interna cheia! Arraste a lixeira para a externa antes de colocar mais.');
+   else{G.interna++;binUI();ganha(5,it.x,it.y);tirar(it);if(G.interna>=CFG.cap){if(G.f<=2&&!G.sacaoVisto){G.sacaoVisto=true;popupNovo('sacao')}else dica('Lixeira interna cheia! Arraste-a até a lixeira externa.')}return}}
+  if(ext){ganha(5,it.x,it.y);if(!vistas.ext){vistas.ext=1;dica('Isso aí! Levar o saco direto para a lixeira em frente ao prédio vale os mesmos pontos.')}tirar(it);return}
+ }else if(it.tipo==='sacao'){
+  if(ext){ganha(15,it.x,it.y,' pra fora!');tirar(it);return}
+ }
+ if(p.y<L.gy||p.x<0||p.x>L.W||p.y>L.H){it.x=ox;it.y=oy}
+ it.y=Math.max(L.gy+50,Math.min(L.H-40,it.y));it.x=Math.max(40,Math.min(L.W-40,it.x));
+ pct(it.x,it.y,it.el);
+};
+cena.addEventListener('pointerup',soltar);cena.addEventListener('pointercancel',soltar);
+cena.addEventListener('contextmenu',e=>e.preventDefault());
+function tocar(it){
+ const h=hora(G.t),{x,y}=it;
+ if(it.tipo==='coco'){tirar(it);ganha(4,x,y,' recolhido');criar('mancha',x,y);dica('Agora higienize o local: toque no borrifador.');return}
+ if(it.tipo==='mancha'){tirar(it);ganha(8,x,y,' limpo');return}
+ if(it.tipo==='xixi'){tirar(it);ganha(7,x,y);return}
+ if(it.tipo==='barulho'){tirar(it);const q=silencio(h);ganha(q?12:6,x,y,q?' silêncio!':'');if(q&&!vistas.q){vistas.q=1;dica('Depois das 22h30 as áreas de lazer fecham e os vizinhos descansam. Som alto, gritaria e móveis arrastados são proibidos (Art. 5º, XIII).')}return}
+ if(it.tipo==='agua'){tirar(it);ganha(9,x,y);dica('Janela e guarda-corpo: só pano úmido, nunca balde ou mangueira (Art. 5º, VII).');return}
+ if(it.tipo==='porta'){tirar(it);ganha(8,x,y,' fechada');dica('Porta de vidro fechada: se chover, nada de alagamento no parquinho e na varanda gourmet.');return}
+ if(it.tipo==='obra'){tirar(it);ganha(10,x,y,' obra parada');dica('Obras: 8h–12h e 14h–18h; sábado 8h–12h; nunca domingo e feriado (Art. 14).');return}
+ if(it.tipo==='tapete'){tirar(it);ganha(6,x,y);dica('Nada de roupa, tapete ou varal suspenso em janelas e varandas (Art. 5º, VI).');return}
+ if(it.tipo==='cigarro'){tirar(it);ganha(6,x,y);dica('Cigarro: proibido em áreas comuns, janelas, sacadas abertas e elevadores (Art. 5º, V).');return}
+ if(it.tipo==='festa'){tirar(it);ganha(12,x,y,' festa encerrada');dica('Festa fora do horário é infração grave: multa de duas quotas (Art. 24 e 42).');return}
+ if(it.tipo==='calco'){tirar(it);ganha(8,x,y,' porta livre');dica('Porta corta-fogo: sempre fechada, sem calço, sem pregos ou ganchos.');return}
+ if(it.tipo==='vaz'){tirar(it);ganha(10,x,y,' registro fechado');dica('Vazamento: feche o registro do hidrômetro no hall do andar. A água pode chegar aos elevadores.');return}
+}
+
+/* ---------- laço ---------- */
+let last=0;
+function loop(ts){
+ if(!G||!G.on)return;
+ const dt=Math.min(.1,(ts-last)/1000||0);last=ts;G.t+=dt;
+ G.spawn-=dt;if(G.spawn<=0){spawn();G.spawn=ritmo(G.f,G.t,G.dur)*(.75+Math.random()*.5)}
+ let dreno=0;for(const it of G.its.values()){if(drag&&it===drag.it)continue;let p=TIPO[it.tipo].peso;if(it.tipo==='barulho'&&silencio(hora(G.t)))p*=1.6;dreno+=p*(1+Math.min(1,(G.t-it.born)/25))}
+ if(G.interna>=CFG.cap)dreno+=.6;
+ G.zelo+=(dreno?-dreno*.4:2)*dt;G.zelo=Math.max(0,Math.min(100,G.zelo));
+ hud();
+ if(G.t>=G.dur||G.zelo<=0){fim();return}
+ if(G.novos.length&&G.t>=G.novos[0][1]){const t=G.novos.shift()[0];G.tipos.add(t);G.forcar=t;G.spawn=.4;popupNovo(t);return}
+ if(G.emTimes.length&&G.t>=G.emTimes[0]&&G.t<G.dur-6){G.emTimes.shift();emergencia();return}
+ requestAnimationFrame(loop);
+}
+
+/* ---------- emergências (manual do proprietário) ---------- */
+const EM=[
+ {s:'Cheiro de gás na cozinha do 202!',c:'Fechar o registro do fogão, abrir janelas e não tocar em interruptores',e:['Acender a luz para procurar o vazamento','Passar um fósforo perto do cano para achar o vazamento'],x:'Vazamento se procura com espuma de sabão. Se continuar, o zelador fecha a rede e chama os bombeiros.'},
+ {s:'Fumaça saindo pelo corredor do 3º andar!',c:'Avisar a portaria, ligar para os bombeiros e descer pela escada',e:['Descer pelo elevador, que é mais rápido','Trancar portas e janelas e esperar no apartamento'],x:'Em incêndio nunca use o elevador. Ao sair, feche portas e janelas sem trancar.'},
+ {s:'O elevador parou entre andares com um morador dentro.',c:'Apertar o alarme ou o interfone e esperar a empresa do elevador ou os bombeiros',e:['Forçar a porta para o morador sair','Pedir ao porteiro que abra a porta com a chave'],x:'Só a empresa do elevador ou os bombeiros retiram passageiros. Sem energia, ele sobe sozinho ao andar de cima e abre.'},
+ {s:'O disjuntor DR do 104 desarma toda hora.',c:'Ver quais aparelhos estão ligados e chamar um eletricista',e:['Tirar o DR do quadro para parar de desarmar','Trocar por um disjuntor mais forte'],x:'O DR evita choques: nunca remova. Disjuntor maior só depois de trocar a fiação.'},
+ {s:'Está vazando água na área técnica do ar-condicionado!',c:'Fechar o registro no lavabo ou o hidrômetro do apartamento',e:['Esperar secar sozinho','Tampar o ralo com um pano para segurar a água'],x:'A água pode descer até os elevadores. Ralo e buzinote sempre livres.'},
+ {s:'O vizinho quer pendurar uma prateleira rente ao rodapé da varanda.',c:'Não furar: até 40 cm do piso passa tubulação e há impermeabilização',e:['Pode furar, é só usar bucha','Melhor furar o piso, que segura mais'],x:'Paredes até 40 cm do piso e pisos de varanda, cozinha e banheiros não podem ser furados.'},
+ {s:'Na mudança, o carregador colocou um calço na porta da escada.',c:'Tirar o calço: a porta corta-fogo deve fechar sozinha',e:['Deixar, é só por hoje','Pregar um gancho na porta para segurar'],x:'Calço, prego ou parafuso na porta corta-fogo compromete a proteção contra fogo.'},
+ {s:'Sua visita vai sozinha para a sacada e quer fechar a porta de correr.',c:'Avisar para não fechar: a trava só abre pelo lado de dentro',e:['Tudo bem, abre pelos dois lados','Trancar para o vento não bater'],x:'A porta da sacada só trava e destrava por dentro: quem está fora pode ficar preso.'},
+ {s:'O que pode ser jogado no vaso sanitário?',c:'Só dejetos: papel, fraldas, cotonetes e absorventes vão para o lixo',e:['Cotonete e fio dental, que são pequenos','Gordura da panela, com água quente'],x:'Objetos e gordura entopem a rede de todo o prédio.'}
+];
+let emInt=0;
+function emergencia(){
+ G.on=false;drag=null;document.querySelectorAll('.it.drag').forEach(e=>e.classList.remove('drag'));
+ const livres=EM.map((e,i)=>i).filter(i=>!G.usadas.includes(i));const i=livres[Math.floor(Math.random()*livres.length)];G.usadas.push(i);G.emT++;
+ const em=EM[i],ops=[em.c,...em.e].sort(()=>Math.random()-.5);
+ caixa(`<span class="emg">Emergência!</span><h2 style="margin-top:8px"></h2><div class="bar"><i id="eB"></i></div><div class="eops">${ops.map((o,k)=>`<button class="sec" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="ex" id="eX"></p>`);
+ $('#boxG h2').textContent=em.s;vibra([60,40,60]);
+ const t0=performance.now();let feito=false;
+ const resp=k=>{
+  if(feito)return;feito=true;clearInterval(emInt);
+  const ok=k>=0&&ops[k]===em.c;
+  $('#boxG').querySelectorAll('.eops button').forEach((b,j)=>{b.disabled=true;if(ops[j]===em.c)b.classList.add('certa');else if(j===k)b.classList.add('errada')});
+  const x=$('#eX');x.className='ex '+(ok?'ok':'no');
+  if(ok){G.emOk++;G.pts+=25;G.zelo=Math.min(100,G.zelo+10);x.textContent='Certo! +25. '+em.x}
+  else{G.pts=Math.max(0,G.pts-10);G.zelo=Math.max(5,G.zelo-10);x.textContent=(k<0?'Tempo esgotado. ':'Perigoso! -10. ')+em.x}
+  hud();
+  const b=document.createElement('button');b.textContent='Voltar ao plantão';b.style.width='100%';b.style.marginTop='10px';$('#boxG').appendChild(b);
+  b.onclick=()=>{if(game.hidden)return;$('#ovG').hidden=true;G.on=true;last=performance.now();requestAnimationFrame(loop)};
+ };
+ $('#boxG').querySelectorAll('.eops button').forEach(b=>b.onclick=()=>resp(+b.dataset.k));
+ clearInterval(emInt);emInt=setInterval(()=>{const f=1-(performance.now()-t0)/12000;const e=$('#eB');if(e)e.style.width=Math.max(0,f*100)+'%';if(f<=0)resp(-1)},100);
+}
+function hud(){
+ if(!G)return;const h=hora(G.t);
+ $('#hPts').textContent=G.pts;$('#hCb').textContent='x'+G.combo;
+ $('#hHr').textContent=fmtH(h);ceu(h);
+ const z=$('#hZb');z.style.width=G.zelo+'%';z.style.background=G.zelo>60?'var(--gr)':G.zelo>30?'var(--ye)':'var(--rd)';
+ $('#hZl').textContent='Zelo '+Math.round(G.zelo)+'%';$('#hHrL').textContent=silencio(h)?'Noite':'Hora';
+ status();
+}
+function abrirJogo(){
+ game.hidden=false;document.body.classList.add('jogando');
+ const el=document.documentElement;
+ try{const r=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen&&el.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+function iniciar(f){
+ f=f||selF;selF=f;
+ if(game.hidden)abrirJogo();
+ requestAnimationFrame(()=>{
+  montar();itens.innerHTML='';G=novoJogo(f);vistas={};portaAberta();binUI();dicaOn=false;hud();introFase();
+ });
+}
+function retomar(){if(game.hidden||!G)return;$('#ovG').hidden=true;G.on=true;last=performance.now();requestAnimationFrame(loop)}
+const miniTipos=()=>[...G.tipos].filter(t=>SP[t]&&t!=='sacao'&&t!=='mancha');
+function introFase(){
+ const F=fase(G.f),ini=F.novos.filter(n=>!n[1]).map(n=>n[0]),conh=miniTipos().filter(t=>!ini.includes(t));
+ caixa(`<span class="tagN">Fase ${G.f}</span><h2 style="margin-top:8px">${F.n}</h2><p style="margin:6px 0">${F.d} Meta: <b>${G.meta} pontos</b> em ${G.dur} segundos.</p>
+ ${ini.map(t=>`<div class="novo">${SP[t]}<div><h3 style="font-size:20px">${TIPO[t].nome}</h3><p style="margin:4px 0 0">${TIPO[t].dica}</p></div></div><p class="regra"><b>Regra:</b> ${REGRA[t]}</p>`).join('')}
+ ${conh.length?`<p style="margin:10px 0 0;font-weight:800">Problemas que você já conhece</p><div class="mini">${conh.map(t=>SP[t]).join('')}</div>`:''}
+ ${G.novos.length?`<p class="note">Fique de olho: ${G.novos.length===1?'um problema novo vai':G.novos.length+' problemas novos vão'} aparecer durante esta fase.</p>`:''}
+ ${G.emTimes.length?`<p class="note">${G.emTimes.length===1?'Uma emergência':G.emTimes.length+' emergências'} vão pausar o plantão: escolha a atitude certa.</p>`:''}
+ <button class="w" id="bIn" style="margin-top:10px">Começar fase ${G.f}</button>`);
+ $('#bIn').onclick=retomar;
+}
+function popupNovo(t){
+ G.on=false;drag=null;document.querySelectorAll('.it.drag').forEach(e=>e.classList.remove('drag'));vistas[t]=1;vibra([30,30,30]);
+ caixa(`<span class="tagN">Novo problema!</span><div class="novo">${SP[t]}<div><h2 style="font-size:clamp(22px,4vw,30px)">${TIPO[t].nome}</h2><p style="margin:6px 0 0">${TIPO[t].dica}</p></div></div><p class="regra"><b>Regra:</b> ${REGRA[t]}</p><button class="w" id="bOk">Entendi, voltar ao plantão</button>`);
+ $('#bOk').onclick=retomar;
+}
+function sair(){
+ clearInterval(emInt);if(G)G.on=false;drag=null;game.hidden=true;document.body.classList.remove('jogando');$('#ovG').hidden=true;
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ telaEntrada();
+}
+function caixa(html){$('#boxG').innerHTML=html;$('#ovG').hidden=false}
+function pausar(){
+ if(!G||!G.on)return;G.on=false;drag=null;document.querySelectorAll('.it.drag').forEach(e=>e.classList.remove('drag'));
+ caixa('<h2>Plantão pausado</h2><p>O prédio espera você.</p><div class="row"><button id="bCt">Continuar</button><button class="sec" id="bSx">Sair</button></div>');
+ $('#bCt').onclick=()=>{G.on=true;$('#ovG').hidden=true;last=performance.now();requestAnimationFrame(loop)};$('#bSx').onclick=sair;
+}
+$('#bPa').onclick=pausar;
+$('#bSa').onclick=()=>{if(G&&G.on){pausar()}else sair()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pausar()});
+function fim(){
+ G.on=false;drag=null;dicaOn=false;
+ const caiu=G.zelo<=0,bonus=caiu?0:Math.round(G.zelo/2),tot=G.pts+bonus,m=G.meta;
+ const est=caiu?0:tot>=m*1.8?3:tot>=m*1.4?2:tot>=m?1:0,f=G.f;
+ if(est){prog.st[f]=Math.max(prog.st[f]||0,est);if(f>=prog.max)prog.max=f+1}
+ salvarProg();registrar('jogo',tot);
+ caixa(`<span class="tagN">Fase ${f}</span><h2 style="margin-top:8px">${est?'Fase concluída!':caiu?'O prédio ficou largado…':'Quase lá!'}</h2>
+ <div class="estrelas" aria-label="${est} de 3 estrelas">${'★'.repeat(est)}<i>${'★'.repeat(3-est)}</i></div>
+ <p class="big" style="font-size:40px;color:var(--hi)">${tot} pontos</p>
+ <p>${est?'':caiu?'Os problemas acumularam e o zelo zerou. ':'Faltaram '+(m-tot)+' pontos para a meta de '+m+'. '}${G.pts} da ação + ${bonus} de bônus de zelo · ${G.acertos} acertos · ${G.erros} deslizes${G.emT?' · emergências '+G.emOk+' de '+G.emT:''}</p>
+ <p class="note">${est<3&&!caiu?'Estrelas: '+m+', '+Math.ceil(m*1.4)+' e '+Math.ceil(m*1.8)+' pontos. ':''}${podeSalvar()?'Pontos somados ao ranking de '+MESES[new Date().getMonth()]+'.':'Pontos guardados só neste aparelho.'}</p>
+ ${est?`<button class="w" id="bNx">Próxima fase: ${fase(f+1).n}</button>`:''}
+ <div class="row"><button class="${est?'sec':''}" id="bDe">Jogar de novo</button><button class="sec" id="bFi">Sair</button></div>`);
+ if(est)$('#bNx').onclick=()=>iniciar(f+1);
+ $('#bDe').onclick=()=>iniciar(f);$('#bFi').onclick=sair;
+}
+
+/* ---------- progresso nas fases ---------- */
+let prog={max:1,st:{}};try{const p=JSON.parse(localStorage.getItem('cd-prog'));if(p&&p.max)prog={max:+p.max||1,st:p.st||{}}}catch(e){}
+let selF=prog.max;
+function salvarProg(){try{localStorage.setItem('cd-prog',JSON.stringify(prog))}catch(e){}}
+function juntarProg(p){if(!p||typeof p!=='object')return;const a=prog.max;prog.max=Math.max(prog.max,+p.max||1);for(const k in p.st||{})prog.st[k]=Math.max(prog.st[k]||0,+p.st[k]||0);if(selF===a)selF=prog.max;salvarProg()}
+
+/* ---------- jogador ---------- */
+let perfil=null;try{perfil=JSON.parse(localStorage.getItem('cd-perfil'))}catch(e){}
+const nick=p=>'Apto '+p.ap+(p.nome?' · '+p.nome:'');
+function telaEntrada(){
+ const box=$('#entrada');
+ if(perfil){
+  const d=meuDoc();
+  const n=Math.max(FASES.length,prog.max);selF=Math.min(selF,prog.max);
+  box.innerHTML=`<h2>Escolha a fase</h2>
+  <p style="margin:6px 0 0">Jogando como <b>${esc(nick(perfil))}</b>. Cada fase traz problemas novos e fica um pouco mais rápida. Bata a meta para liberar a próxima.</p>
+  <div class="fases">${Array.from({length:n},(_,i)=>i+1).map(i=>{const e=prog.st[i]||0,ok=i<=prog.max;return `<button data-f="${i}" class="${i===selF?'sel':''}" ${ok?'':'disabled'} aria-label="Fase ${i}"><b>${ok?i:'🔒'}</b><span class="es">${'★'.repeat(e)}<i>${'★'.repeat(3-e)}</i></span><small>${i<=FASES.length?FASES[i-1].n:'Síndico '+(i-FASES.length)}</small></button>`}).join('')}</div>
+  <p class="note" style="margin-top:0">Fase ${selF}: ${fase(selF).d} Meta ${fase(selF).meta} pontos.</p>
+  <button class="go" id="bGo">Jogar fase ${selF}</button>
+  <p class="note">Neste mês: ${+d.jogo||0} pontos em ${+d.rodadas||0} plantões · recorde ${+d.recorde||0}</p>
+  <div class="row"><a class="sec" href="#como-jogar" style="text-align:center;font-weight:800;color:var(--ink);padding:10px">Como jogar</a><button class="sec" id="bTr">Trocar jogador</button></div>`;
+  $('#bGo').onclick=()=>iniciar(selF);$('#bTr').onclick=()=>{perfil=null;telaEntrada()};
+  box.querySelectorAll('.fases button').forEach(b=>b.onclick=()=>{selF=+b.dataset.f;telaEntrada()});
+ }else{
+  box.innerHTML=`<h2>Quem está jogando?</h2><p>O apelido mostra o número do apartamento: é ele que concorre à reserva grátis do espaço.</p>
+  <form id="fP"><label for="iAp">Apartamento (com bloco, se houver)</label><input id="iAp" required maxlength="10" placeholder="Ex.: 302 ou B-302" autocomplete="off">
+  <label for="iNm">Apelido</label><input id="iNm" maxlength="18" placeholder="Ex.: Ana" autocomplete="off">
+  <p id="eP" class="no" style="display:none;padding:6px 10px;border-radius:10px"></p>
+  <button class="go">Salvar e começar</button></form>`;
+  $('#fP').onsubmit=e=>{e.preventDefault();const ap=$('#iAp').value.trim().toUpperCase(),nm=$('#iNm').value.trim();
+   if(!/\d/.test(ap)){const p=$('#eP');p.style.display='block';p.textContent='Informe o número do apartamento.';return}
+   perfil={ap,nome:nm};try{localStorage.setItem('cd-perfil',JSON.stringify(perfil))}catch(_){}
+   quem();if(me)salvarMe({...meuDoc()});telaEntrada();iniciar(prog.max)};
+ }
+}
+function quem(){$('#quem').textContent=perfil?nick(perfil):'Sem jogador'}
+
+/* ---------- dados (ranking compartilhado) ---------- */
+let db=null,uid=null,dono=false,me=null,meOk=false,fila=Promise.resolve(),ranking=[],aprov={},pend=[],pendentes=[];
+const base=()=>({nick:perfil?nick(perfil):'',apto:perfil?.ap||'',mes:mesAt(),jogo:0,quiz:0,quizDia:'',rodadas:0,recorde:0,envios:[]});
+const podeSalvar=()=>!!(db&&uid);
+function meuDoc(){let d=me&&me.mes===mesAt()?{...me}:{...base()};if(perfil){d.nick=nick(perfil);d.apto=perfil.ap}d.envios=[...(d.envios||[])];d.prog={max:prog.max,st:{...prog.st}};return d}
+function salvarMe(d){
+ me=d;try{localStorage.setItem('cd-me',JSON.stringify(d))}catch(_){}
+ if(podeSalvar()&&meOk){const i=ranking.findIndex(r=>r.id===uid),row={...d,id:uid};if(i<0)ranking.push(row);else ranking[i]=row;
+  fila=fila.then(()=>db.salvar(d)).then(()=>{if($('#rkN').dataset.err){$('#rkN').textContent='';delete $('#rkN').dataset.err}}).catch(()=>{$('#rkN').dataset.err=1;$('#rkN').textContent='Não consegui salvar no ranking agora. Os pontos ficam neste aparelho e vão junto no próximo envio.'})}
+ renderTudo();
+}
+function registrar(tipo,n){
+ if(!perfil)return;
+ if(podeSalvar()&&!meOk){pendentes.push([tipo,n]);return}
+ const d=meuDoc();
+ if(tipo==='jogo'){d.jogo+=n;d.rodadas++;d.recorde=Math.max(d.recorde,n)}
+ if(tipo==='quiz'){d.quiz+=n;d.quizDia=hoje()}
+ salvarMe(d);
+}
+try{me=JSON.parse(localStorage.getItem('cd-me'))}catch(e){}
+
+const N=window.Nuvem,fotoUrl=a=>N?N.fotoUrl(a):'';
+function aplicarPendentes(mine){
+ meOk=true;
+ if(mine){const{id,...m}=mine;me=m;juntarProg(m.prog)}else me=me&&me.mes===mesAt()?me:null;
+ const q=pendentes;pendentes=[];if(q.length)q.forEach(([t,n])=>registrar(t,n));else if(me&&!mine&&perfil)salvarMe(meuDoc());
+}
+async function carregar(){
+ const [rows,ap]=await Promise.all([N.scores(mesAt()),N.aprov()]);
+ const mine=rows.find(r=>r.id===uid);
+ if(meOk&&me){const i=rows.findIndex(r=>r.id===uid),row={...me,id:uid};if(i<0)rows.push(row);else rows[i]=row}
+ ranking=rows;aprov=ap;
+ if(!meOk)aplicarPendentes(mine);
+ if(!$('#rkN').dataset.err)$('#rkN').textContent='';
+ renderTudo();
+}
+async function conectar(){
+ if(!N){$('#sind').hidden=true;return}
+ try{const s=await N.entrar();uid=s.uid;dono=s.dono;db=N;
+  $('#sindF').hidden=!!s.email;$('#sindO').hidden=!s.email;
+  $('#sindO b').textContent=s.email||'';
+  if(s.email&&!dono)$('#sN').textContent='Este e-mail ainda não está cadastrado como síndico no Supabase.';
+ }catch(e){$('#rkN').textContent='Ranking indisponível agora: os pontos ficam neste aparelho.';return}
+ $('#adm').hidden=!dono;
+ try{await carregar()}catch(e){$('#rkN').textContent='Ranking indisponível agora.';if(!meOk)aplicarPendentes(null)}
+ const atualiza=()=>{if(!document.hidden)carregar().catch(()=>{})};
+ setInterval(atualiza,30000);document.addEventListener('visibilitychange',atualiza);
+}
+$('#sindF').addEventListener('submit',async e=>{e.preventDefault();if(!N)return;
+ $('#sN').textContent='Entrando…';
+ try{await N.loginSindico($('#sE').value.trim(),$('#sS').value);localStorage.removeItem('cd-me');location.reload()}catch(err){$('#sN').textContent='E-mail ou senha não conferem.'}});
+$('#sindSair').addEventListener('click',async()=>{if(N){await N.sair();localStorage.removeItem('cd-me');location.reload()}});
+const bonusDe=id=>{const a=aprov[id];return a&&a.mes===mesAt()?(+a.bonus||0):0};
+const totalDe=r=>(+r.jogo||0)+(+r.quiz||0)+bonusDe(r.id);
+
+function renderTudo(){renderRanking();renderMissoes();if(!$('#v-jogar').hidden&&perfil&&!document.activeElement?.closest('#entrada'))telaEntrada()}
+function renderRanking(){
+ const d=new Date(),fimM=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ $('#rkT').textContent='Ranking de '+MESES[d.getMonth()];$('#rkD').textContent=fimM-d.getDate();
+ let rows=ranking.slice();
+ if(!db&&me&&me.mes===mesAt())rows=[{id:'local',...me}];
+ rows.sort((a,b)=>totalDe(b)-totalDe(a));
+ $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===uid||r.id==='local'?'me':''}"><span class="p">${i+1}º</span><span><span class="n">${esc(r.nick||'Apto '+r.apto)}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0} · Missões ${bonusDe(r.id)}</span></span><span class="t">${totalDe(r)}</span></li>`).join('')
+ :'<li><span class="p">—</span><span><span class="n">Ninguém pontuou este mês ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro apartamento da lista.</span></span><span></span></li>';
+ if(!db)$('#rkN').textContent='Ranking compartilhado indisponível nesta visualização: mostrando só os pontos deste aparelho.';
+}
+
+/* ---------- quiz ---------- */
+const QS=[
+ ['Obras e reformas só podem acontecer das 8h às 12h e das 14h às 18h; aos sábados, das 8h às 12h.',1,'E nunca em domingos e feriados (Art. 14).'],
+ ['Uma reforma rápida pode ser feita no domingo de manhã.',0,'Domingos e feriados são proibidos para obras (Art. 14).'],
+ ['De domingo a quinta, salão de festas e churrasqueiras podem ser usados até 22h30.',1,'Sexta, sábado e vésperas de feriado, até 23h, sem tolerância (Art. 24).'],
+ ['Sexta e sábado, a festa no salão pode ir até meia-noite.',0,'O limite é 23h, sem tolerância. Passar disso é infração grave (Art. 24 e 42).'],
+ ['É proibido limpar a parte externa da janela jogando água com balde ou mangueira.',1,'A água escorre e molha os apartamentos de baixo (Art. 5º, VII).'],
+ ['Pode estender a toalha no guarda-corpo da varanda para secar.',0,'Roupas, tapetes e varais suspensos em janelas e varandas são proibidos (Art. 5º, VI).'],
+ ['Pet pequeno pode andar nas áreas comuns sem coleira.',0,'Sempre com coleira ou guia, seja qual for o tamanho (Art. 13, IV).'],
+ ['O tutor deve limpar fezes e urina do pet nas áreas comuns.',1,'O morador é responsável pela limpeza (Art. 13, IV).'],
+ ['De coleira, o pet pode ficar na área da piscina e no playground.',0,'Piscina, playground e brinquedoteca são proibidos para pets (Art. 13, IV).'],
+ ['Pets devem usar o elevador de serviço.',1,'O social só se o de serviço estiver parado por mais de 5 minutos (Art. 13, III).'],
+ ['Deixar o saco de lixo na porta do apartamento até a manhã seguinte é permitido.',0,'Lixo em corredor, escada ou porta é proibido (Art. 5º, IX).'],
+ ['Fumar na sacada aberta é permitido.',0,'Cigarro é proibido em áreas comuns, janelas, sacadas abertas e elevadores (Art. 5º, V).'],
+ ['Se o salão estiver vazio, pode usar sem reserva.',0,'Salão, gourmet e churrasqueiras só com reserva pelo aplicativo (Art. 25, V).'],
+ ['Crianças com menos de 8 anos podem usar o elevador sozinhas.',0,'Só acompanhadas de um responsável (Art. 19, III).'],
+ ['Mudanças precisam ser agendadas com o síndico com 2 dias de antecedência.',1,'E usam só o elevador de serviço, com capa de proteção (Art. 18).'],
+ ['Na piscina, é proibido comer ou beber dentro da água ou na borda.',1,'Art. 20, V.'],
+ ['Bola, patins e skate são liberados no hall e na garagem.',0,'Proibidos em estacionamentos, corredores, hall e outras áreas comuns (Art. 5º, II).'],
+ ['A academia fecha das 14h às 15h para limpeza.',1,'No resto do dia ela pode ser usada a qualquer hora (Art. 39, I).'],
+ ['A velocidade máxima na garagem é 20 km/h.',1,'E nada de buzinar na área interna (Art. 8º).'],
+ ['O som dentro do apartamento deve ser sempre "som ambiente".',1,'Inclusive instrumentos musicais (Art. 4º, V).'],
+ ['Fogos de artifício no condomínio são infração grave, com multa de duas quotas.',1,'Art. 5º, XIV e Art. 42, IV.'],
+ ['Pode usar botijão de gás no fogão do apartamento.',0,'Só o gás da rede de distribuição do prédio (Art. 5º, XVI).','s'],
+ ['Em caso de incêndio, use o elevador para descer mais rápido.',0,'Nunca use o elevador em incêndio: desça pela escada.','s'],
+ ['Vazamento de gás se procura com espuma de sabão, nunca com fósforo.',1,'Feche o registro, abra janelas e não acione interruptores.','s'],
+ ['Durante uma mudança, pode calçar a porta corta-fogo da escada.',0,'A porta corta-fogo deve fechar sozinha, sem calço.','s'],
+ ['Se o disjuntor DR desarma sempre, o certo é removê-lo.',0,'O DR protege contra choques. Chame um eletricista.','s'],
+ ['É proibido furar as paredes até 40 cm do piso.',1,'Ali passam tubulações de água e a impermeabilização.','s'],
+ ['A porta de correr da sacada só trava pelo lado de dentro.',1,'Cuidado para não ficar preso do lado de fora.','s'],
+ ['Papel higiênico pode ser jogado no vaso sanitário.',0,'O manual do prédio orienta jogar no lixo para evitar entupimentos.','s'],
+ ['Morador preso no elevador: o porteiro pode abrir a porta com a chave.',0,'Só a empresa do elevador ou os bombeiros retiram passageiros.','s']
+];
+let Q=null,qT=0;
+function quizInicio(){
+ clearInterval(qT);
+ const feito=me&&me.quizDia===hoje();
+ $('#qz').innerHTML=`<h2 style="font-size:clamp(28px,4vw,40px)">Desafio do regimento</h2>
+ <p>8 perguntas relâmpago de verdadeiro ou falso, sobre o regimento e a segurança do prédio. 10 pontos por acerto, mais bônus de rapidez e de sequência.</p>
+ <p><b>${feito?'Você já pontuou hoje: esta rodada é treino. Volte amanhã para somar de novo.':'A primeira rodada do dia vale para o ranking.'}</b></p>
+ <div class="row"><button id="qGo">Começar desafio</button></div>
+ <p class="note">Perguntas tiradas do Regimento Interno (maio de 2025) e do Manual do Proprietário.</p>`;
+ $('#qGo').onclick=()=>{const mix=a=>a.slice().sort(()=>Math.random()-.5);Q={l:mix([...mix(QS.filter(q=>!q[3])).slice(0,5),...mix(QS.filter(q=>q[3])).slice(0,3)]),i:0,pts:0,seq:0,treino:feito,ac:0};quizQ()};
+}
+function quizQ(){
+ const [txt,,,cat]=Q.l[Q.i];Q.t0=performance.now();Q.resp=false;
+ $('#qz').innerHTML=`<div style="display:flex;justify-content:space-between;font-weight:800"><span>Pergunta ${Q.i+1} de 8</span><span>${Q.pts} pts${Q.seq>1?' · sequência '+Q.seq:''}</span></div>
+ <div class="bar"><i id="qB"></i></div><p style="margin:10px 0 0"><span class="chip ${cat?'seg':''}">${cat?'Segurança':'Regimento'}</span></p><p class="q" style="margin-top:6px"></p>
+ <div class="vf"><button id="qV">Verdadeiro</button><button class="f" id="qF">Falso</button></div><div class="ex" id="qE"></div>`;
+ $('#qz .q').textContent=txt;
+ $('#qV').onclick=()=>quizR(1);$('#qF').onclick=()=>quizR(0);
+ clearInterval(qT);qT=setInterval(()=>{const f=1-(performance.now()-Q.t0)/10000;$('#qB').style.width=Math.max(0,f*100)+'%';if(f<=0)quizR(-1)},100);
+}
+function quizR(v){
+ if(Q.resp)return;Q.resp=true;clearInterval(qT);
+ const [,c,ex]=Q.l[Q.i],ok=v===c,e=$('#qE');
+ if(ok){Q.seq++;Q.ac++;const b=10+Math.round(Math.max(0,1-(performance.now()-Q.t0)/10000)*5)+(Q.seq>=3?5:0);Q.pts+=b;e.className='ex ok';e.textContent='Certo! +'+b+'. '+ex}
+ else{Q.seq=0;e.className='ex no';e.textContent=(v<0?'Tempo esgotado. ':'Não é bem assim. ')+ex}
+ $('#qV').disabled=$('#qF').disabled=true;
+ setTimeout(()=>{Q.i++;Q.i<8?quizQ():quizFim()},ok?1600:2600);
+}
+function quizFim(){
+ if(!Q.treino&&perfil)registrar('quiz',Q.pts);
+ $('#qz').innerHTML=`<h2 style="font-size:clamp(28px,4vw,40px)">${Q.ac>=7?'Craque do regimento!':Q.ac>=5?'Bom vizinho!':'Hora de reler o regimento'}</h2>
+ <p class="big" style="font-size:44px;color:var(--hi)">${Q.pts} pontos</p><p>${Q.ac} de 8 certas. ${Q.treino?'Rodada de treino, não soma no ranking.':perfil?'Somado ao ranking do mês.':'Cadastre seu apartamento no Plantão para somar pontos.'}</p>
+ <div class="row"><button id="qDe">Jogar de novo</button><button class="sec" id="qRk">Ver ranking</button></div>`;
+ $('#qDe').onclick=quizInicio;$('#qRk').onclick=()=>location.hash='ranking';
+}
+
+/* ---------- missões reais ---------- */
+const MIS=[
+ {id:'porta',t:'Fechar porta de vidro',d:'Encontrou aberta a porta de vidro do parquinho ou da varanda gourmet? Feche e fotografe fechada: na chuva, ela evita alagamento.',p:30},
+ {id:'lixo',t:'Retirar lixo de área comum',d:'Leve para a lixeira um saco ou resto de lixo largado em hall, escada ou garagem.',p:40},
+ {id:'caixa',t:'Caixa no lugar certo',d:'Desmonte uma caixa esquecida e leve à lixeira externa. Foto da caixa já lá.',p:30},
+ {id:'pet',t:'Área limpa de pet',d:'Recolha e higienize sujeira de pet em área comum (de preferência a do seu!).',p:50},
+ {id:'cortafogo',t:'Porta corta-fogo livre',d:'Tire o calço ou objeto que segurava uma porta corta-fogo aberta e fotografe a porta fechada.',p:30},
+ {id:'portao',t:'Portão bem fechado',d:'Viu um portão de garagem ou de pedestres sem fechar? Espere fechar ou avise o síndico, e fotografe.',p:20},
+ {id:'aviso',t:'Olho no prédio',d:'Fotografe um problema (lâmpada queimada, vazamento, porta com defeito) e envie para manutenção.',p:30}
+];
+let misAlvo=null;
+function renderMissoes(){
+ const d=meuDoc(),hj=d.envios.filter(e=>e.dia===hoje());
+ $('#misL').innerHTML=MIS.map(m=>{const ja=hj.some(e=>e.m===m.id);return `<div class="card"><span class="pts">+${m.p}</span><h3 style="font-size:22px">${m.t}</h3><p style="margin:0">${m.d}</p>
+ <button data-m="${m.id}" ${(!podeSalvar()||!perfil||ja||hj.length>=3)?'disabled':''}>${ja?'Enviada hoje':'Enviar foto'}</button></div>`}).join('')
+ +(!podeSalvar()?'<p class="note">O envio de fotos precisa do ranking compartilhado ativo e de um apartamento cadastrado.</p>':!perfil?'<p class="note">Cadastre seu apartamento na aba Plantão para enviar.</p>':'');
+ const st=(pid,e)=>{const s=aprov[pid]?.st?.[e.id];return s==='ok'?'<span class="st ok">Aprovada</span>':s==='no'?'<span class="st no">Recusada</span>':'<span class="st" style="background:var(--line)">Em análise</span>'};
+ $('#meus').innerHTML=d.envios.length?d.envios.slice().reverse().map(e=>`<div class="env"><img alt="" src="${esc(fotoUrl(e.a))}">${esc(MIS.find(m=>m.id===e.m)?.t||'')}<br>${st(uid,e)}</div>`).join(''):'<p class="note">Nenhum envio ainda.</p>';
+ if(dono){
+  pend=[];ranking.forEach(r=>(r.envios||[]).forEach(e=>{if(!aprov[r.id]?.st?.[e.id]||aprov[r.id]?.mes!==mesAt())pend.push({r,e})}));
+  $('#pend').innerHTML=pend.length?pend.map((x,i)=>`<div class="env"><img alt="" src="${esc(fotoUrl(x.e.a))}"><b>${esc(x.r.nick)}</b><br>${esc(MIS.find(m=>m.id===x.e.m)?.t||'')} · ${esc(x.e.dia)}<div class="row"><button data-ap="${i}" data-v="ok">Aprovar</button><button class="sec" data-ap="${i}" data-v="no">Recusar</button></div></div>`).join(''):'<p class="note">Nada para conferir.</p>';
+ }
+}
+$('#misL').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;misAlvo=b.dataset.m;$('#foto').value='';$('#foto').click()});
+$('#foto').addEventListener('change',async()=>{
+ const f=$('#foto').files[0];if(!f||!misAlvo)return;
+ const b=document.querySelector(`button[data-m="${misAlvo}"]`);if(b){b.disabled=true;b.textContent='Enviando…'}
+ try{
+  if(!N)throw 0;
+  const blob=await reduz(f);const r={id:await N.foto(blob)};
+  const d=meuDoc();d.envios.push({id:'e'+Date.now().toString(36),m:misAlvo,a:r.id,dia:hoje()});salvarMe(d);
+ }catch(err){if(b){b.textContent='Falhou, tente de novo';b.disabled=false}}
+});
+async function reduz(f){
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
+  c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.82))}catch(e){return f}
+}
+let aprFila=Promise.resolve();
+$('#pend').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-ap]');if(!b||!db)return;const x=pend[+b.dataset.ap];if(!x)return;
+ const a=aprov[x.r.id]&&aprov[x.r.id].mes===mesAt()?{...aprov[x.r.id],st:{...aprov[x.r.id].st}}:{mes:mesAt(),bonus:0,st:{}};
+ a.st[x.e.id]=b.dataset.v;
+ a.bonus=(x.r.envios||[]).reduce((s,en)=>s+(a.st[en.id]==='ok'?(MIS.find(m=>m.id===en.m)?.p||0):0),0);
+ aprov[x.r.id]=a;renderMissoes();renderRanking();
+ aprFila=aprFila.then(()=>db.aprovar(x.r.id,a)).catch(()=>{});
+});
+
+/* ---------- navegação ---------- */
+const VS=['jogar','como-jogar','quiz','missoes','ranking'];
+function rota(){
+ const v=VS.includes(location.hash.slice(1))?location.hash.slice(1):'jogar';
+ VS.forEach(k=>$('#v-'+k).hidden=k!==v);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(!game.hidden)sair();
+ if(v==='jogar')telaEntrada();
+ if(v==='quiz'&&!(Q&&!Q.resp&&Q.i<8))quizInicio();
+ if(v==='ranking'||v==='missoes')renderTudo();
+ scrollTo(0,0);
+}
+$('#bComo').onclick=()=>{location.hash='jogar'};
+addEventListener('hashchange',rota);
+quem();rota();renderTudo();
+conectar();
+}
+</script>
+</body>
+</html>
