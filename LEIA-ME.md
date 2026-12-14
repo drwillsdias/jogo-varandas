@@ -11,12 +11,16 @@ Um jogo para os moradores aprenderem o regimento interno brincando. Ele tem:
 ## Configuração (uma vez só)
 
 ### 1. Supabase
-1. Use um projeto novo ou um já existente: as tabelas do jogo têm o prefixo `varandas_` e a pasta de fotos se chama `varandas-fotos`.
-2. No **SQL Editor**, cole todo o conteúdo de `supabase.sql` e clique em **Run**.
-3. Ligue o acesso sem cadastro dos moradores: em **Authentication → Sign In / Providers**, ative **Allow anonymous sign-ins** e salve.
-4. Crie o seu usuário de síndico: em **Authentication → Users → Add user**, informe e-mail e senha e marque **Auto Confirm User**.
-5. Libere esse usuário como síndico: no **SQL Editor**, rode a última linha do `supabase.sql`, sem o `--` do início e com o seu e-mail.
-6. Abra **Project Settings → API** e copie a **Project URL** e a chave **anon** (ou **publishable**) para o arquivo `config.js`.
+1. Use um projeto novo ou um já existente. As tabelas do jogo têm o prefixo `varandas_` e a pasta de fotos se chama `varandas-fotos`.
+2. No **SQL Editor**, cole todo o `supabase.sql` e clique em **Run**. Pode rodar de novo sem problema.
+   - Ele recria o gatilho `ao_criar_usuario` para que as contas do condomínio não ganhem perfil em outros sistemas do projeto.
+3. Configure o envio de e-mails em **Authentication → Emails → SMTP Settings**.
+   - O e-mail padrão do Supabase só entrega para membros da equipe do projeto e manda pouquíssimas mensagens por hora.
+   - Use um SMTP próprio, por exemplo Resend ou Brevo, que têm plano grátis.
+4. Mostre o código no e-mail: em **Authentication → Emails → Templates**, nos modelos **Magic Link** e **Confirm signup**, acrescente `{{ .Token }}`. Não tire o link que já existe.
+5. Entre uma vez no jogo com o seu e-mail.
+6. Rode a última linha do `supabase.sql`, sem o `--` do início e com o seu e-mail, para virar síndico.
+7. Abra **Project Settings → API** e copie a **Project URL** e a chave **anon** (ou **publishable**) para o `config.js`.
    Nunca use a chave `service_role` ou `secret`.
 
 ### 2. Vercel
@@ -25,9 +29,13 @@ Um jogo para os moradores aprenderem o regimento interno brincando. Ele tem:
 3. Cada alteração enviada ao GitHub vai para o ar sozinha.
 
 ## Uso
-- **Moradores:** abrem o link, informam o apartamento e o apelido e jogam.
-- **Síndico:** na aba **Missões**, abra **Área do síndico** no fim da página e entre com o e-mail e a senha. As fotos enviadas aparecem para aprovar ou recusar.
+- **Moradores:** abrem o link, informam apartamento e apelido e já podem jogar. Para os pontos valerem, entram com o e-mail, usando o código que chega na caixa de entrada.
+  - Mesmo e-mail é a mesma conta, em qualquer aparelho.
+  - O ranking é por apartamento e soma todos os moradores confirmados.
+- **Síndico:** entra com o próprio e-mail. Na aba **Missões**, o painel mostra:
+  - os moradores para confirmar, com o e-mail de cada um;
+  - as fotos enviadas para aprovar.
+  Só apartamentos confirmados aparecem no ranking. Se alguém trocar de apartamento, volta a aguardar confirmação.
 
 Observações:
-- Os pontos ficam ligados ao navegador do aparelho. Se o morador limpar os dados do navegador ou trocar de celular, começa uma nova linha no ranking.
 - As fotos ficam num bucket público, com nomes impossíveis de adivinhar.

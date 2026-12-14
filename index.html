@@ -119,7 +119,8 @@ label{font-weight:800;font-size:14px;display:block;margin-top:8px}
 .how ul{padding-left:20px}.how li{margin:4px 0}
 
 /* quiz, missões, ranking */
-.sind{margin-top:28px;border-top:2px solid var(--line);padding-top:14px}.sind summary{cursor:pointer;font-weight:800}.sind form{max-width:360px;margin-top:10px}.sind label{display:block;margin:8px 0 4px}
+.conta{margin-top:16px}.conta h3{margin:0 0 6px}.conta form{max-width:380px}.conta label{display:block;margin:8px 0 4px}.conta .row{margin-top:10px}
+.mv{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.mv span{flex:1;min-width:200px}
 #qz .q{font-family:Montserrat;font-size:clamp(22px,3.4vw,32px);line-height:1.15;margin:12px 0 16px;min-height:3.4em}
 #qz .vf{display:flex;gap:12px}
 #qz .vf button{flex:1;font-size:22px;min-height:64px}
@@ -203,6 +204,7 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
   <div class="pv" id="pv"></div>
   <div class="card" id="entrada"></div>
  </div>
+ <div class="card conta" hidden></div>
 </section>
 
 <section id="v-como-jogar" class="how" hidden>
@@ -260,17 +262,12 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
  <h3 style="margin-top:22px;font-size:24px">Meus envios deste mês</h3>
  <div class="envs" id="meus"></div>
  <div class="adm" id="adm" hidden>
-  <h3 style="font-size:24px">Painel do síndico: envios para conferir</h3>
+  <h3 style="font-size:24px">Painel do síndico: moradores para confirmar</h3>
+  <p class="note">Confira se o e-mail é mesmo de alguém do apartamento informado. Só apartamentos confirmados entram no ranking.</p>
+  <div id="movs"></div>
+  <h3 style="font-size:24px;margin-top:18px">Envios de fotos para conferir</h3>
   <div class="envs" id="pend"></div>
  </div>
- <details class="sind" id="sind">
-  <summary>Área do síndico</summary>
-  <form id="sindF"><label for="sE">E-mail</label><input id="sE" type="email" autocomplete="username" required>
-   <label for="sS">Senha</label><input id="sS" type="password" autocomplete="current-password" required>
-   <div class="row"><button>Entrar como síndico</button></div></form>
-  <div id="sindO" hidden><p>Conectado como <b></b>.</p><div class="row"><button class="sec" id="sindSair" type="button">Sair</button></div></div>
-  <p class="note" id="sN"></p>
- </details>
  <input type="file" id="foto" accept="image/*" hidden>
 </section>
 
@@ -279,6 +276,7 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
   <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com mais pontos no fim do mês ganha uma reserva grátis do espaço.</p></div>
   <div style="text-align:center"><div class="d" id="rkD">0</div><small>dias para acabar</small></div>
  </div>
+ <div class="card conta" hidden style="margin:14px 0"></div>
  <ol class="rk" id="rk"></ol>
  <p class="note" id="rkN"></p>
 </section>
@@ -723,7 +721,7 @@ function telaEntrada(){
   $('#fP').onsubmit=e=>{e.preventDefault();const ap=$('#iAp').value.trim().toUpperCase(),nm=$('#iNm').value.trim();
    if(!/\d/.test(ap)){const p=$('#eP');p.style.display='block';p.textContent='Informe o número do apartamento.';return}
    perfil={ap,nome:nm};try{localStorage.setItem('cd-perfil',JSON.stringify(perfil))}catch(_){}
-   quem();if(me)salvarMe({...meuDoc()});telaEntrada();iniciar(prog.max)};
+   quem();if(me)salvarMe({...meuDoc()});if(uid)sincMorador().catch(()=>{});telaEntrada();iniciar(prog.max)};
  }
 }
 function quem(){$('#quem').textContent=perfil?nick(perfil):'Sem jogador'}
@@ -756,30 +754,64 @@ function aplicarPendentes(mine){
  const q=pendentes;pendentes=[];if(q.length)q.forEach(([t,n])=>registrar(t,n));else if(me&&!mine&&perfil)salvarMe(meuDoc());
 }
 async function carregar(){
- const [rows,ap]=await Promise.all([N.scores(mesAt()),N.aprov()]);
+ const [rows,ap,mo,adm]=await Promise.all([N.scores(mesAt()),N.aprov(),N.moradores(),dono?N.moradoresAdmin():[]]);
+ moradores=mo;movsAdm=adm;
  const mine=rows.find(r=>r.id===uid);
  if(meOk&&me){const i=rows.findIndex(r=>r.id===uid),row={...me,id:uid};if(i<0)rows.push(row);else rows[i]=row}
  ranking=rows;aprov=ap;
- if(!meOk)aplicarPendentes(mine);
+ if(uid&&!meOk)aplicarPendentes(mine);
  if(!$('#rkN').dataset.err)$('#rkN').textContent='';
  renderTudo();
 }
+let moradores={},movsAdm=[],conta={email:null,st:null},cEtapa=null,cMail='',cMsg='';
+async function sincMorador(){
+ let m=await N.morador();
+ if(!perfil&&m){perfil={ap:m.apto,nome:m.nick};try{localStorage.setItem('cd-perfil',JSON.stringify(perfil))}catch(_){}quem()}
+ if(perfil&&(!m||m.apto!==perfil.ap||m.nick!==(perfil.nome||''))){await N.salvarMorador(perfil.ap,perfil.nome||'');m=await N.morador()}
+ conta.st=m?m.status:null;renderConta();
+}
 async function conectar(){
- if(!N){$('#sind').hidden=true;return}
- try{const s=await N.entrar();uid=s.uid;dono=s.dono;db=N;
-  $('#sindF').hidden=!!s.email;$('#sindO').hidden=!s.email;
-  $('#sindO b').textContent=s.email||'';
-  if(s.email&&!dono)$('#sN').textContent='Este e-mail ainda não está cadastrado como síndico no Supabase.';
- }catch(e){$('#rkN').textContent='Ranking indisponível agora: os pontos ficam neste aparelho.';return}
- $('#adm').hidden=!dono;
- try{await carregar()}catch(e){$('#rkN').textContent='Ranking indisponível agora.';if(!meOk)aplicarPendentes(null)}
+ if(!N)return;
+ try{const s=await N.entrar();uid=s.uid;dono=s.dono;conta.email=s.email;db=N}
+ catch(e){$('#rkN').textContent='Ranking indisponível agora: os pontos ficam neste aparelho.';return}
+ $('#adm').hidden=!dono;renderConta();
+ if(uid)try{await sincMorador()}catch(e){}
+ try{await carregar()}catch(e){$('#rkN').textContent='Ranking indisponível agora.';if(uid&&!meOk)aplicarPendentes(null)}
  const atualiza=()=>{if(!document.hidden)carregar().catch(()=>{})};
  setInterval(atualiza,30000);document.addEventListener('visibilitychange',atualiza);
 }
-$('#sindF').addEventListener('submit',async e=>{e.preventDefault();if(!N)return;
- $('#sN').textContent='Entrando…';
- try{await N.loginSindico($('#sE').value.trim(),$('#sS').value);localStorage.removeItem('cd-me');location.reload()}catch(err){$('#sN').textContent='E-mail ou senha não conferem.'}});
-$('#sindSair').addEventListener('click',async()=>{if(N){await N.sair();localStorage.removeItem('cd-me');location.reload()}});
+function contaHTML(){
+ if(!uid){
+  if(cEtapa==='cod')return `<h3>Digite o código</h3><p>Enviamos um código para <b>${esc(cMail)}</b>. Confira também o spam.</p>
+   <form data-c="cod"><label for="cT">Código</label><input id="cT" name="t" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required>
+   <div class="row"><button>Entrar</button><button type="button" class="sec" data-c="volta">Trocar e-mail</button></div></form><p class="note">${esc(cMsg)}</p>`;
+  return `<h3>Faça seus pontos valerem</h3><p>Entre com seu e-mail para os pontos contarem para o seu apartamento no ranking. Chega um código, sem senha. Depois o síndico confirma o apartamento.</p>
+   <form data-c="mail"><label for="cE">E-mail</label><input id="cE" name="e" type="email" autocomplete="email" required value="${esc(cMail)}">
+   <div class="row"><button>Receber código</button></div></form><p class="note">${esc(cMsg)}</p>`;
+ }
+ const st=!perfil?'Cadastre seu apartamento na aba Plantão.':conta.st==='ok'?'Apartamento '+esc(perfil.ap)+' confirmado: seus pontos valem no ranking.':conta.st==='no'?'O síndico não confirmou o apartamento '+esc(perfil.ap)+'. Fale com ele ou corrija em Trocar jogador.':'Aguardando o síndico confirmar o apartamento '+esc(perfil.ap)+'. Seus pontos já ficam guardados.';
+ return `<p style="margin:0">Conectado como <b>${esc(conta.email||'')}</b>${dono?' (síndico)':''}. ${st}</p><div class="row"><button type="button" class="sec" data-c="sair">Sair</button></div>`;
+}
+function renderConta(){
+ if(document.activeElement?.closest('.conta'))return;
+ document.querySelectorAll('.conta').forEach(el=>{el.hidden=!N;el.innerHTML=N?contaHTML():''});
+}
+document.addEventListener('submit',async e=>{
+ const f=e.target.closest('form[data-c]');if(!f||!N)return;e.preventDefault();
+ const b=f.querySelector('button');b.disabled=true;
+ if(f.dataset.c==='mail'){
+  cMail=f.e.value.trim().toLowerCase();
+  try{await N.enviarCodigo(cMail);cEtapa='cod';cMsg=''}catch(err){cMsg='Não consegui enviar o código agora. Tente de novo em alguns minutos.'}
+ }else{
+  try{await N.confirmarCodigo(cMail,f.t.value.replace(/\D/g,''));location.reload();return}catch(err){cMsg='Código errado ou vencido. Confira ou peça outro.'}
+ }
+ document.activeElement?.blur();renderConta();
+});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-c]');if(!b||b.tagName==='FORM'||!N)return;
+ if(b.dataset.c==='volta'){cEtapa=null;cMsg='';renderConta()}
+ if(b.dataset.c==='sair'){await N.sair();localStorage.removeItem('cd-me');location.reload()}
+});
 const bonusDe=id=>{const a=aprov[id];return a&&a.mes===mesAt()?(+a.bonus||0):0};
 const totalDe=r=>(+r.jogo||0)+(+r.quiz||0)+bonusDe(r.id);
 
@@ -787,13 +819,25 @@ function renderTudo(){renderRanking();renderMissoes();if(!$('#v-jogar').hidden&&
 function renderRanking(){
  const d=new Date(),fimM=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
  $('#rkT').textContent='Ranking de '+MESES[d.getMonth()];$('#rkD').textContent=fimM-d.getDate();
- let rows=ranking.slice();
- if(!db&&me&&me.mes===mesAt())rows=[{id:'local',...me}];
- rows.sort((a,b)=>totalDe(b)-totalDe(a));
- $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.id===uid||r.id==='local'?'me':''}"><span class="p">${i+1}º</span><span><span class="n">${esc(r.nick||'Apto '+r.apto)}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0} · Missões ${bonusDe(r.id)}</span></span><span class="t">${totalDe(r)}</span></li>`).join('')
- :'<li><span class="p">—</span><span><span class="n">Ninguém pontuou este mês ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro apartamento da lista.</span></span><span></span></li>';
- if(!db)$('#rkN').textContent='Ranking compartilhado indisponível nesta visualização: mostrando só os pontos deste aparelho.';
+ if(!db||!N){const r=me&&me.mes===mesAt()?me:null;
+  $('#rk').innerHTML=r?`<li class="me"><span class="p">—</span><span><span class="n">${esc(r.nick||'Apto '+r.apto)}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0}</span></span><span class="t">${(+r.jogo||0)+(+r.quiz||0)}</span></li>`:'';
+  $('#rkN').textContent='Ranking compartilhado indisponível nesta visualização: mostrando só os pontos deste aparelho.';return}
+ const g={};
+ ranking.forEach(r=>{const m=moradores[r.id];if(!m||m.status!=='ok')return;
+  const x=g[m.apto]||(g[m.apto]={apto:m.apto,nomes:[],jogo:0,quiz:0,mis:0,me:false});
+  if(m.nick&&!x.nomes.includes(m.nick))x.nomes.push(m.nick);x.jogo+=+r.jogo||0;x.quiz+=+r.quiz||0;x.mis+=bonusDe(r.id);if(r.id===uid)x.me=true});
+ const rows=Object.values(g).map(x=>({...x,t:x.jogo+x.quiz+x.mis})).sort((a,b)=>b.t-a.t);
+ $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.me?'me':''}"><span class="p">${i+1}º</span><span><span class="n">Apto ${esc(r.apto)}${r.nomes.length?' · '+esc(r.nomes.join(', ')):''}</span><br><span class="s">Plantão ${r.jogo} · Quiz ${r.quiz} · Missões ${r.mis}</span></span><span class="t">${r.t}</span></li>`).join('')
+ :'<li><span class="p">—</span><span><span class="n">Nenhum apartamento pontuou este mês ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro da lista.</span></span><span></span></li>';
+ if(dono){
+  const ord={pendente:0,no:1,ok:2},l=movsAdm.slice().sort((a,b)=>ord[a.status]-ord[b.status]);
+  $('#movs').innerHTML=l.length?l.map(m=>`<div class="mv"><span><b>Apto ${esc(m.apto)}</b>${m.nick?' · '+esc(m.nick):''}<br><small>${esc(m.email||'')} · ${m.status==='ok'?'confirmado':m.status==='no'?'recusado':'aguardando'}</small></span>${m.status!=='ok'?`<button data-mv="${esc(m.id)}" data-v="ok">Confirmar</button>`:''}${m.status!=='no'?`<button class="sec" data-mv="${esc(m.id)}" data-v="no">${m.status==='ok'?'Remover':'Recusar'}</button>`:''}</div>`).join(''):'<p class="note">Nenhum morador cadastrado ainda.</p>';
+ }
 }
+$('#movs').addEventListener('click',async e=>{const b=e.target.closest('button[data-mv]');if(!b||!N)return;b.disabled=true;
+ try{await N.definirStatus(b.dataset.mv,b.dataset.v)}catch(err){alert('Não consegui salvar. Tente de novo.')}
+ carregar().catch(()=>{});
+});
 
 /* ---------- quiz ---------- */
 const QS=[

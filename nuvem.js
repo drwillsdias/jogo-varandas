@@ -1,4 +1,5 @@
 // Camada de dados do jogo (Supabase). Sem config.js preenchido, o jogo roda só no aparelho.
+// Tudo usa o prefixo varandas_ para dividir o projeto com outros jogos.
 window.Nuvem = (() => {
   const C = window.CONFIG || {};
   if (!C.supabaseUrl || !C.supabaseKey || !window.supabase) return null;
@@ -6,14 +7,35 @@ window.Nuvem = (() => {
   let uid = null;
   const ok = ({ data, error }) => { if (error) throw error; return data; };
   return {
+    // Sessão atual (login por código no e-mail). Sem sessão: só leitura do ranking.
     async entrar() {
-      let { data: { session } } = await sb.auth.getSession();
-      if (!session) { ok(await sb.auth.signInAnonymously()); ({ data: { session } } = await sb.auth.getSession()); }
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session || session.user.is_anonymous) return { uid: null, dono: false, email: null };
       uid = session.user.id;
       let dono = false;
       try { dono = !!ok(await sb.rpc('varandas_sou_admin')); } catch (e) {}
-      return { uid, dono, email: session.user.is_anonymous ? null : session.user.email };
+      return { uid, dono, email: session.user.email };
     },
+    async enviarCodigo(email) {
+      ok(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, data: { app: 'varandas' } } }));
+    },
+    async confirmarCodigo(email, token) { ok(await sb.auth.verifyOtp({ email, token, type: 'email' })); },
+    async sair() { await sb.auth.signOut(); },
+
+    async morador() {
+      return ok(await sb.from('varandas_moradores').select('id,apto,nick,status').eq('id', uid).maybeSingle());
+    },
+    async salvarMorador(apto, nick) {
+      ok(await sb.from('varandas_moradores').upsert({ id: uid, apto, nick }));
+    },
+    async moradores() {
+      const o = {};
+      ok(await sb.from('varandas_moradores').select('id,apto,nick,status')).forEach(r => { o[r.id] = r; });
+      return o;
+    },
+    async moradoresAdmin() { return ok(await sb.rpc('varandas_moradores_admin')) || []; },
+    async definirStatus(id, status) { ok(await sb.rpc('varandas_definir_status', { p_id: id, p_status: status })); },
+
     async scores(mes) {
       return ok(await sb.from('varandas_scores').select('id,dados').eq('mes', mes)).map(r => ({ ...r.dados, id: r.id }));
     },
@@ -31,8 +53,6 @@ window.Nuvem = (() => {
       ok(await sb.storage.from('varandas-fotos').upload(p, blob, { contentType: blob.type || 'image/jpeg' }));
       return p;
     },
-    fotoUrl(p) { return sb.storage.from('varandas-fotos').getPublicUrl(p).data.publicUrl; },
-    async loginSindico(email, senha) { ok(await sb.auth.signInWithPassword({ email, password: senha })); },
-    async sair() { await sb.auth.signOut(); }
+    fotoUrl(p) { return sb.storage.from('varandas-fotos').getPublicUrl(p).data.publicUrl; }
   };
 })();
