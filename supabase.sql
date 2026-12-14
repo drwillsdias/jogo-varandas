@@ -131,16 +131,24 @@ begin
   on conflict (jogador, mes) do update set dados = excluded.dados, atualizado = now();
 end $$;
 
--- Ranking público: só apartamentos confirmados, somando todos os moradores.
-create or replace function public.varandas_ranking(p_mes text)
-returns table (apto text, apelidos text, jogo bigint, quiz bigint, missoes bigint)
+-- Ranking público: média por apartamento, contando só os moradores confirmados que pontuaram no mês.
+drop function if exists public.varandas_ranking(text);
+create function public.varandas_ranking(p_mes text)
+returns table (apto text, apelidos text, jogadores bigint, jogo int, quiz int, missoes int, total int)
 language sql stable security definer set search_path = public as
-$$ select g.apto, string_agg(g.apelido, ', ' order by g.apelido),
-          sum(coalesce((p.dados ->> 'jogo')::int, 0)), sum(coalesce((p.dados ->> 'quiz')::int, 0)),
-          sum(coalesce((select sum(f.pts) from public.varandas_fotos f where f.jogador = g.id and f.mes = p_mes and f.status = 'ok'), 0))
-   from public.varandas_jogadores g left join public.varandas_pontos p on p.jogador = g.id and p.mes = p_mes
-   where g.status = 'ok'
-   group by g.apto $$;
+$$ with t as (
+     select g.apto, g.apelido,
+            coalesce((p.dados ->> 'jogo')::int, 0) as jogo,
+            coalesce((p.dados ->> 'quiz')::int, 0) as quiz,
+            coalesce((select sum(f.pts) from public.varandas_fotos f
+                      where f.jogador = g.id and f.mes = p_mes and f.status = 'ok'), 0)::int as missoes
+     from public.varandas_jogadores g
+     left join public.varandas_pontos p on p.jogador = g.id and p.mes = p_mes
+     where g.status = 'ok')
+   select apto, string_agg(apelido, ', ' order by apelido), count(*),
+          round(avg(jogo))::int, round(avg(quiz))::int, round(avg(missoes))::int, round(avg(jogo + quiz + missoes))::int
+   from t where jogo + quiz + missoes > 0
+   group by apto $$;
 
 create or replace function public.varandas_enviar_foto(p_token uuid, p_mes text, p_missao text, p_dia text, p_img text) returns uuid
 language plpgsql security definer set search_path = public as

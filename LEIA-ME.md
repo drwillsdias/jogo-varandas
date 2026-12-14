@@ -26,7 +26,7 @@ O jogo tem contas próprias (apartamento + apelido + senha) guardadas em tabelas
 
 ## Uso
 - **Moradores:** criam uma conta com apartamento, apelido e senha. A família toda pode jogar, cada um com o seu apelido. O mesmo apelido não se repete no mesmo apartamento. A conta funciona em qualquer aparelho.
-- **Ranking:** é por apartamento e soma os moradores confirmados.
+- **Ranking:** é pela média do apartamento, contando os moradores confirmados que jogaram no mês. Cadastrar mais gente não aumenta a pontuação.
 - **Síndico:** entra com a própria conta. Na aba **Missões**, o painel mostra:
   - as contas para confirmar ou recusar;
   - o botão **Nova senha**, para quem esqueceu a senha;

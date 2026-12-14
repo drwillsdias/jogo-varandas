@@ -272,7 +272,7 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
 
 <section id="v-ranking" hidden>
  <div class="prize">
-  <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com mais pontos no fim do mês ganha uma reserva grátis do espaço.</p></div>
+  <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com a maior média de pontos no fim do mês ganha uma reserva grátis do espaço. A média conta os moradores que jogaram no mês.</p></div>
   <div style="text-align:center"><div class="d" id="rkD">0</div><small>dias para acabar</small></div>
  </div>
  <ol class="rk" id="rk"></ol>
@@ -717,7 +717,7 @@ function telaEntrada(){
   $('#bGo').onclick=()=>iniciar(selF);$('#bTr').onclick=()=>{if(N)sairConta();else{perfil=null;telaEntrada()}};
   box.querySelectorAll('.fases button').forEach(b=>b.onclick=()=>{selF=+b.dataset.f;telaEntrada()});
  }else if(N){
-  box.innerHTML=`<h2>${modoCad?'Criar conta':'Entrar'}</h2><p style="margin:6px 0 0">${modoCad?'Cada morador cria a sua: apartamento, apelido e senha. Toda a família pode jogar, cada um com seu apelido, e os pontos somam para o apartamento.':'Use o apartamento, o apelido e a senha da sua conta.'}</p>
+  box.innerHTML=`<h2>${modoCad?'Criar conta':'Entrar'}</h2><p style="margin:6px 0 0">${modoCad?'Cada morador cria a sua: apartamento, apelido e senha. Toda a família pode jogar, cada um com seu apelido. O apartamento entra no ranking pela média de quem jogou no mês.':'Use o apartamento, o apelido e a senha da sua conta.'}</p>
   <form id="fP"><label for="iAp">Apartamento (com bloco, se houver)</label><input id="iAp" required maxlength="10" placeholder="Ex.: 302 ou B-302" autocomplete="off">
   <label for="iNm">Apelido</label><input id="iNm" required maxlength="18" placeholder="Ex.: Ana" autocomplete="username">
   <label for="iSn">Senha${modoCad?' (mínimo 4 caracteres)':''}</label><input id="iSn" type="password" required minlength="4" autocomplete="${modoCad?'new-password':'current-password'}">
@@ -817,8 +817,8 @@ function renderRanking(){
   $('#rk').innerHTML=r?`<li class="me"><span class="p">—</span><span><span class="n">${esc(r.nick||'Apto '+r.apto)}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0}</span></span><span class="t">${(+r.jogo||0)+(+r.quiz||0)}</span></li>`:'';
   $('#rkN').textContent='Ranking compartilhado indisponível nesta versão: mostrando só os pontos deste aparelho.';return}
  const meu=conta&&conta.status==='ok'?conta.apto.toUpperCase():null;
- const rows=ranking.map(r=>({...r,t:(+r.jogo||0)+(+r.quiz||0)+(+r.missoes||0)})).sort((a,b)=>b.t-a.t);
- $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.apto.toUpperCase()===meu?'me':''}"><span class="p">${i+1}º</span><span><span class="n">Apto ${esc(r.apto)}${r.apelidos?' · '+esc(r.apelidos):''}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0} · Missões ${+r.missoes||0}</span></span><span class="t">${r.t}</span></li>`).join('')
+ const rows=ranking.map(r=>({...r,t:+r.total||0})).sort((a,b)=>b.t-a.t);
+ $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.apto.toUpperCase()===meu?'me':''}"><span class="p">${i+1}º</span><span><span class="n">Apto ${esc(r.apto)}${r.apelidos?' · '+esc(r.apelidos):''}</span><br><span class="s">${+r.jogadores>1?'Média de '+r.jogadores+' jogadores · ':''}Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0} · Missões ${+r.missoes||0}</span></span><span class="t">${r.t}</span></li>`).join('')
  :'<li><span class="p">—</span><span><span class="n">Nenhum apartamento pontuou este mês ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro da lista.</span></span><span></span></li>';
  if(!$('#rkN').dataset.err)$('#rkN').textContent=!sess?'Entre na sua conta na aba Plantão para somar pontos.':conta&&conta.status!=='ok'?'Seu apartamento aparece aqui quando o síndico confirmar sua conta.':'';
  if(dono){
