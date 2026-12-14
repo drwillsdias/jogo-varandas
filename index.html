@@ -258,7 +258,7 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
  <h2 style="font-size:clamp(28px,4vw,40px)">Missões reais</h2>
  <p>Faça no prédio, tire uma foto como prova e envie. O síndico confere e os pontos entram no ranking. Até 3 envios por dia, um por missão.</p>
  <div class="mis" id="misL"></div>
- <h3 style="margin-top:22px;font-size:24px">Meus envios deste mês</h3>
+ <h3 style="margin-top:22px;font-size:24px">Meus envios</h3>
  <div class="envs" id="meus"></div>
  <div class="adm" id="adm" hidden>
   <h3 style="font-size:24px">Painel do síndico: moradores para confirmar</h3>
@@ -272,7 +272,7 @@ ol.rk .t{font-family:Montserrat;font-size:26px}
 
 <section id="v-ranking" hidden>
  <div class="prize">
-  <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com a maior média de pontos no fim do mês ganha uma reserva grátis do espaço. A média conta os moradores que jogaram no mês.</p></div>
+  <div><h2 id="rkT">Ranking do mês</h2><p style="margin:6px 0 0">O apartamento com a maior média de pontos no fim da temporada ganha uma reserva grátis extra no espaço que escolher. A média conta os moradores que jogaram no mês.</p></div>
   <div style="text-align:center"><div class="d" id="rkD">0</div><small>dias para acabar</small></div>
  </div>
  <ol class="rk" id="rk"></ol>
@@ -313,7 +313,10 @@ const CFG={silencio:[22.5,8],cap:6,dur:150,inicio:18,horas:16};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const mesAt=()=>hoje().slice(0,7);
+// Temporada de lançamento: tudo até 31/01/2027 conta num ranking só. Depois, ranking mensal.
+const TEMP={id:'2027-01',fim:'2027-01-31',nome:'até 31 de janeiro'};
+const mesAt=()=>{const h=hoje();return h<=TEMP.fim?TEMP.id:h.slice(0,7)};
+const naTemp=()=>hoje()<=TEMP.fim;
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 
 /* ---------- sprites ---------- */
@@ -680,7 +683,7 @@ function fim(){
  <div class="estrelas" aria-label="${est} de 3 estrelas">${'★'.repeat(est)}<i>${'★'.repeat(3-est)}</i></div>
  <p class="big" style="font-size:40px;color:var(--hi)">${tot} pontos</p>
  <p>${est?'':caiu?'Os problemas acumularam e o zelo zerou. ':'Faltaram '+(m-tot)+' pontos para a meta de '+m+'. '}${G.pts} da ação + ${bonus} de bônus de zelo · ${G.acertos} acertos · ${G.erros} deslizes${G.emT?' · emergências '+G.emOk+' de '+G.emT:''}</p>
- <p class="note">${est<3&&!caiu?'Estrelas: '+m+', '+Math.ceil(m*1.4)+' e '+Math.ceil(m*1.8)+' pontos. ':''}${podeSalvar()?'Pontos somados ao ranking de '+MESES[new Date().getMonth()]+'.':'Pontos guardados só neste aparelho.'}</p>
+ <p class="note">${est<3&&!caiu?'Estrelas: '+m+', '+Math.ceil(m*1.4)+' e '+Math.ceil(m*1.8)+' pontos. ':''}${podeSalvar()?'Pontos somados ao ranking '+(naTemp()?TEMP.nome:'de '+MESES[new Date().getMonth()])+'.':'Pontos guardados só neste aparelho.'}</p>
  ${est?`<button class="w" id="bNx">Próxima fase: ${fase(f+1).n}</button>`:''}
  <div class="row"><button class="${est?'sec':''}" id="bDe">Jogar de novo</button><button class="sec" id="bFi">Sair</button></div>`);
  if(est)$('#bNx').onclick=()=>iniciar(f+1);
@@ -712,7 +715,7 @@ function telaEntrada(){
   <div class="fases">${Array.from({length:n},(_,i)=>i+1).map(i=>{const e=prog.st[i]||0,ok=i<=prog.max;return `<button data-f="${i}" class="${i===selF?'sel':''}" ${ok?'':'disabled'} aria-label="Fase ${i}"><b>${ok?i:'🔒'}</b><span class="es">${'★'.repeat(e)}<i>${'★'.repeat(3-e)}</i></span><small>${i<=FASES.length?FASES[i-1].n:'Síndico '+(i-FASES.length)}</small></button>`}).join('')}</div>
   <p class="note" style="margin-top:0">Fase ${selF}: ${fase(selF).d} Meta ${fase(selF).meta} pontos.</p>
   <button class="go" id="bGo">Jogar fase ${selF}</button>
-  <p class="note">Neste mês: ${+d.jogo||0} pontos em ${+d.rodadas||0} plantões · recorde ${+d.recorde||0}</p>
+  <p class="note">${naTemp()?'Na temporada':'Neste mês'}: ${+d.jogo||0} pontos em ${+d.rodadas||0} plantões · recorde ${+d.recorde||0}</p>
   <div class="row"><a class="sec" href="#como-jogar" style="text-align:center;font-weight:800;color:var(--ink);padding:10px">Como jogar</a><button class="sec" id="bTr">${N?'Sair da conta':'Trocar jogador'}</button></div>`;
   $('#bGo').onclick=()=>iniciar(selF);$('#bTr').onclick=()=>{if(N)sairConta();else{perfil=null;telaEntrada()}};
   box.querySelectorAll('.fases button').forEach(b=>b.onclick=()=>{selF=+b.dataset.f;telaEntrada()});
@@ -812,14 +815,15 @@ async function conectar(){
 function renderTudo(){renderRanking();renderMissoes();if(!$('#v-jogar').hidden&&!document.activeElement?.closest('#entrada'))telaEntrada()}
 function renderRanking(){
  const d=new Date(),fimM=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
- $('#rkT').textContent='Ranking de '+MESES[d.getMonth()];$('#rkD').textContent=fimM-d.getDate();
+ if(naTemp()){$('#rkT').textContent='Ranking '+TEMP.nome;$('#rkD').textContent=Math.round((new Date(TEMP.fim+'T23:59:59')-d)/864e5)}
+ else{$('#rkT').textContent='Ranking de '+MESES[d.getMonth()];$('#rkD').textContent=fimM-d.getDate()}
  if(!N){const r=me&&me.mes===mesAt()?me:null;
   $('#rk').innerHTML=r?`<li class="me"><span class="p">—</span><span><span class="n">${esc(r.nick||'Apto '+r.apto)}</span><br><span class="s">Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0}</span></span><span class="t">${(+r.jogo||0)+(+r.quiz||0)}</span></li>`:'';
   $('#rkN').textContent='Ranking compartilhado indisponível nesta versão: mostrando só os pontos deste aparelho.';return}
  const meu=conta&&conta.status==='ok'?conta.apto.toUpperCase():null;
  const rows=ranking.map(r=>({...r,t:+r.total||0})).sort((a,b)=>b.t-a.t);
  $('#rk').innerHTML=rows.length?rows.map((r,i)=>`<li class="${r.apto.toUpperCase()===meu?'me':''}"><span class="p">${i+1}º</span><span><span class="n">Apto ${esc(r.apto)}${r.apelidos?' · '+esc(r.apelidos):''}</span><br><span class="s">${+r.jogadores>1?'Média de '+r.jogadores+' jogadores · ':''}Plantão ${+r.jogo||0} · Quiz ${+r.quiz||0} · Missões ${+r.missoes||0}</span></span><span class="t">${r.t}</span></li>`).join('')
- :'<li><span class="p">—</span><span><span class="n">Nenhum apartamento pontuou este mês ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro da lista.</span></span><span></span></li>';
+ :'<li><span class="p">—</span><span><span class="n">Nenhum apartamento pontuou ainda.</span><br><span class="s">Jogue um plantão e seja o primeiro da lista.</span></span><span></span></li>';
  if(!$('#rkN').dataset.err)$('#rkN').textContent=!sess?'Entre na sua conta na aba Plantão para somar pontos.':conta&&conta.status!=='ok'?'Seu apartamento aparece aqui quando o síndico confirmar sua conta.':'';
  if(dono){
   const ord={pendente:0,no:1,ok:2},l=jogAdm.slice().sort((a,b)=>ord[a.status]-ord[b.status]);
@@ -900,7 +904,7 @@ function quizR(v){
 function quizFim(){
  if(!Q.treino&&perfil)registrar('quiz',Q.pts);
  $('#qz').innerHTML=`<h2 style="font-size:clamp(28px,4vw,40px)">${Q.ac>=7?'Craque do regimento!':Q.ac>=5?'Bom vizinho!':'Hora de reler o regimento'}</h2>
- <p class="big" style="font-size:44px;color:var(--hi)">${Q.pts} pontos</p><p>${Q.ac} de 8 certas. ${Q.treino?'Rodada de treino, não soma no ranking.':perfil?'Somado ao ranking do mês.':'Cadastre seu apartamento no Plantão para somar pontos.'}</p>
+ <p class="big" style="font-size:44px;color:var(--hi)">${Q.pts} pontos</p><p>${Q.ac} de 8 certas. ${Q.treino?'Rodada de treino, não soma no ranking.':perfil?'Somado ao ranking.'+(naTemp()?' Vale até 31 de janeiro.':'')+'':'Cadastre seu apartamento no Plantão para somar pontos.'}</p>
  <div class="row"><button id="qDe">Jogar de novo</button><button class="sec" id="qRk">Ver ranking</button></div>`;
  $('#qDe').onclick=quizInicio;$('#qRk').onclick=()=>location.hash='ranking';
 }
