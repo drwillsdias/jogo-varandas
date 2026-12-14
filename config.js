@@ -2,6 +2,6 @@
 // Use só a Project URL e a chave "anon" / "publishable": elas são públicas por natureza.
 // NUNCA coloque aqui a chave service_role / secret.
 window.CONFIG = {
-  supabaseUrl: '',
-  supabaseKey: ''
+  supabaseUrl: 'https://hvmbxihrnttwufmodofz.supabase.co',
+  supabaseKey: 'sb_publishable_6KgRgEUGEpbK2ruC7LZdhA_K_IiH58h'
 };
