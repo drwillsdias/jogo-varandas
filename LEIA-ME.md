@@ -11,7 +11,7 @@ Um jogo para os moradores aprenderem o regimento interno brincando. Ele tem:
 ## Configuração (uma vez só)
 
 ### 1. Supabase
-1. Crie um projeto.
+1. Use um projeto novo ou um já existente: as tabelas do jogo têm o prefixo `varandas_` e a pasta de fotos se chama `varandas-fotos`.
 2. No **SQL Editor**, cole todo o conteúdo de `supabase.sql` e clique em **Run**.
 3. Ligue o acesso sem cadastro dos moradores: em **Authentication → Sign In / Providers**, ative **Allow anonymous sign-ins** e salve.
 4. Crie o seu usuário de síndico: em **Authentication → Users → Add user**, informe e-mail e senha e marque **Auto Confirm User**.
